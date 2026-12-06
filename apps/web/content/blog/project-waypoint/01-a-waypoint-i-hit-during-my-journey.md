@@ -73,7 +73,7 @@ Waypoint is that front desk and those doormen, for agents, and I set it up for m
 I solved the second part once already, with the first version of Pilot: one hub that holds every login, so no agent ever does. It worked, but only inside one room: my computer. The first part, reaching systems wherever they live, it could not do.
 
 <div class="diagram">
-<div class="cap">Pilot: keys held, but only inside one fence <small>Every engine lives inside one computer and shares one database. A machine outside it has no way in, and the only security is the fence.</small></div>
+<div class="cap">Pilot: keys held, but only inside one fence <small>Pilot and every engine live inside one computer and share one database. A machine outside it has no way in, and the only security is the fence.</small></div>
 <svg viewBox="0 0 760 300" role="img" aria-label="Agents, Pilot and four engines all sit inside one computer and share one database. My laptop and my home server cannot join.">
 <g style="--k:#6b6677"><rect class="box dl" style="--d:.1s" x="20" y="20" width="470" height="262" rx="16"/><text class="tag dl" style="--d:.1s" x="36" y="42">My computer</text></g>
 <path class="de" pathLength="1" style="--d:.3s" d="M160 92 H190"/>
@@ -81,7 +81,6 @@ I solved the second part once already, with the first version of Pilot: one hub 
 <path class="de" pathLength="1" style="--d:.5s;--k:#4338ca" d="M320 92 C335 92 335 107 350 107"/>
 <path class="de" pathLength="1" style="--d:.55s;--k:#4338ca" d="M320 92 C335 92 335 143 350 143"/>
 <path class="de" pathLength="1" style="--d:.6s;--k:#4338ca" d="M320 92 C335 92 335 179 350 179"/>
-<path class="de" pathLength="1" style="--d:.8s;--k:#be185d" d="M100 120 V214"/>
 <path class="de" pathLength="1" style="--d:.85s;--k:#be185d" d="M255 120 V214"/>
 <path class="de" pathLength="1" style="--d:.9s;--k:#be185d" d="M410 194 V214"/>
 <g class="dn solid" style="--d:.2s"><rect x="40" y="64" width="120" height="56" rx="12"/><text x="100" y="89" text-anchor="middle">Agents</text><text class="sub" x="100" y="106" text-anchor="middle" style="fill:#d8d4e4">no keys</text></g>
@@ -90,7 +89,7 @@ I solved the second part once already, with the first version of Pilot: one hub 
 <g class="dn tint" style="--d:.55s;--k:#4338ca"><rect x="350" y="92" width="120" height="30" rx="9"/><text x="410" y="112" text-anchor="middle" style="font-size:12.5px">files</text></g>
 <g class="dn tint" style="--d:.6s;--k:#4338ca"><rect x="350" y="128" width="120" height="30" rx="9"/><text x="410" y="148" text-anchor="middle" style="font-size:12.5px">notes</text></g>
 <g class="dn tint" style="--d:.65s;--k:#4338ca"><rect x="350" y="164" width="120" height="30" rx="9"/><text x="410" y="184" text-anchor="middle" style="font-size:12.5px">calendar · mail · more</text></g>
-<g class="dn tint" style="--d:.95s;--k:#be185d"><rect x="40" y="214" width="430" height="44" rx="10"/><text x="255" y="233" text-anchor="middle">One database</text><text class="sub" x="255" y="250" text-anchor="middle">agents · memory · Pilot · every engine</text></g>
+<g class="dn tint" style="--d:.95s;--k:#be185d"><rect x="40" y="214" width="430" height="44" rx="10"/><text x="255" y="233" text-anchor="middle">One database</text><text class="sub" x="255" y="250" text-anchor="middle">Pilot · every engine</text></g>
 <text class="sub dl" style="--d:1.2s" x="36" y="275">Trust is this fence. Nothing checks who calls.</text>
 <g class="dn" style="--d:1.1s;--k:#4338ca"><rect x="570" y="70" width="170" height="70" rx="12" stroke-dasharray="5 4"/><text x="655" y="100" text-anchor="middle">My laptop</text><text class="sub" x="655" y="118" text-anchor="middle">local files · local apps</text></g>
 <g class="dn bad" style="--d:1.2s"><rect x="570" y="180" width="170" height="70" rx="12"/><text x="655" y="210" text-anchor="middle">My home server</text><text class="sub" x="655" y="228" text-anchor="middle">no way to join</text></g>
