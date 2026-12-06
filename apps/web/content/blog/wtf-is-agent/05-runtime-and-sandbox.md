@@ -8,7 +8,7 @@ date: 2026-11-14
 Once the model writes code, that code has to run somewhere. The tempting answer is the machine the agent already lives on, and it is the wrong one. **Runtime** is what executes a program. **Sandbox** is the wall around it. I designed three versions of both on one day, and the third is the one I kept.
 
 <div class="stats">
-<div><b>~3 <small>s</small></b><span>to boot a microVM per session, measured on my cluster</span></div>
+<div><b>~3 <small>s</small></b><span>to boot a microVM per session, measured on my server</span></div>
 <div><b>34 <small>ms</small></b><span>to run real Python on WebAssembly, warm</span></div>
 <div><b>&lt; 1 <small>ms</small></b><span>to start an embedded interpreter</span></div>
 <div><b>0</b><span>secrets or network connections inside the sandbox</span></div>
@@ -18,7 +18,7 @@ Once the model writes code, that code has to run somewhere. The tempting answer 
 
 <div class="diagram">
 <div class="cap">Code runs in a box with no network and no keys <small>A tool call leaves the box over one socket to the harness, which applies the approval rule and holds the access. The browser lives in a separate box with internet and no data.</small></div>
-<svg viewBox="0 0 760 340" role="img" aria-label="The harness sends a program to a sandbox with no network and no secrets, containing the runtime. A tool call goes back to the harness, which applies approvals and calls the toolbox. A separate browser sandbox has internet but no data.">
+<svg viewBox="0 0 760 340" role="img" aria-label="The harness sends a program to a sandbox with no network and no secrets, containing the runtime. A tool call goes back to the harness, which applies approvals and calls Pilot. A separate browser sandbox has internet but no data.">
 <path class="de" pathLength="1" style="--d:.8s;--k:#be185d" d="M250 120 H340"/>
 <path class="de" pathLength="1" style="--d:.9s;--k:#be185d" d="M340 160 H250"/>
 <path class="de" pathLength="1" style="--d:1.1s;--k:#4338ca" d="M145 80 V26 H675 V58"/>
@@ -28,7 +28,7 @@ Once the model writes code, that code has to run somewhere. The tempting answer 
 <g class="dn tint" style="--d:.8s;--k:#be185d"><rect x="360" y="128" width="210" height="46" rx="10"/><text x="465" y="149" text-anchor="middle" style="font-size:12.5px">Full Python on WebAssembly</text><text class="sub" x="465" y="165" text-anchor="middle">skill scripts · about 34 ms</text></g>
 <g class="dn tint" style="--d:.9s;--k:#be185d"><rect x="360" y="180" width="210" height="40" rx="10"/><text x="465" y="205" text-anchor="middle" style="font-size:12.5px">JavaScript on WebAssembly</text></g>
 <text class="sub dl" style="--d:1.2s" x="465" y="252" text-anchor="middle">no network · no secrets · only mounted files</text>
-<g class="dn tint" style="--d:1.2s;--k:#4338ca"><rect x="615" y="58" width="120" height="52" rx="12"/><text x="675" y="81" text-anchor="middle">Toolbox</text><text class="sub" x="675" y="98" text-anchor="middle">holds the logins</text></g>
+<g class="dn tint" style="--d:1.2s;--k:#4338ca"><rect x="615" y="58" width="120" height="52" rx="12"/><text x="675" y="81" text-anchor="middle">Pilot</text><text class="sub" x="675" y="98" text-anchor="middle">holds the logins</text></g>
 <g class="dl" style="--d:1.4s"><rect class="box" style="--k:#6b6677" x="340" y="276" width="250" height="52" rx="14"/><text class="tag" style="--k:#6b6677" x="356" y="296">Separate sandbox</text><text class="sub" x="356" y="316">browser: internet, no data, parses hostile pages</text></g>
 <text class="sub dl" style="--d:1.3s" x="295" y="112" text-anchor="middle">program</text><text class="sub dl" style="--d:1.3s" x="295" y="178" text-anchor="middle">tool call</text><text class="sub dl" style="--d:1.4s" x="410" y="20" text-anchor="middle">approved, then attached to the login</text>
 <circle class="pk" r="5" style="--k:#be185d"><animateMotion dur="4s" begin="0s" repeatCount="indefinite" path="M250 120 H340 L465 99"/></circle>
@@ -50,7 +50,7 @@ Once the model writes code, that code has to run somewhere. The tempting answer 
 <div class="row"><span class="k">Embedded interpreter</span><span class="bar a3"><i style="--w:22%"></i></span><span class="v">&lt; 1 ms</span></div>
 <div class="row"><span class="k">Python on WebAssembly</span><span class="bar a2"><i style="--w:56%"></i></span><span class="v">34 ms</span></div>
 <div class="row"><span class="k">MicroVM per session</span><span class="bar a5"><i style="--w:100%"></i></span><span class="v">~3,000 ms</span></div>
-<div class="legend"><span>Figures from my own spike and cluster. Cold starts depend on hardware.</span></div>
+<div class="legend"><span>Figures from my own spike and server. Cold starts depend on hardware.</span></div>
 </div>
 
 ## Decisions that held
@@ -63,7 +63,7 @@ Once the model writes code, that code has to run somewhere. The tempting answer 
 | The harness applies the approval rule | A script cannot lift an approval the model would face |
 | The browser gets its own sandbox | It needs the internet and parses hostile pages, so it must not share a box with files |
 | Do not boot a VM to run a pure function | Most agent code is glue and arithmetic. A 3-second VM is the wrong price for it |
-| Access is a connection, not a kind of sandbox | I added sandbox types, one with cluster access, and withdrew them the same day. Privilege belongs with the credential, in the toolbox |
+| Access is a connection, not a kind of sandbox | I added sandbox types, one with infrastructure access, and withdrew them the same day. Privilege belongs with the credential, in Pilot |
 
 ## What already exists
 
@@ -82,9 +82,9 @@ Published start-up figures conflict between vendors and benchmarks, so treat the
 | Component | Status | |
 |---|---|---|
 | Memory ([post 2](/blog/wtf-is-agent/memory)) | Built, traceable; two memory journeys pass | <span class="pill warn">thin</span> |
-| Tools ([post 3](/blog/wtf-is-agent/the-toolbox)) | Running; journey suite measures discovery, chaining and failure | <span class="pill good">measured</span> |
-| Harness ([post 4](/blog/wtf-is-agent/the-harness)) | Running, shrinking | <span class="pill good">stable</span> |
-| Context and skills ([post 5](/blog/wtf-is-agent/context-and-skills)) | Context stable; skills thin | <span class="pill good">stable</span> |
+| Tools ([Pilot](/blog/project-waypoint/a-waypoint-i-hit-during-my-journey)) | Running; journey suite measures discovery, chaining and failure | <span class="pill good">measured</span> |
+| Harness ([post 3](/blog/wtf-is-agent/the-harness)) | Running, shrinking | <span class="pill good">stable</span> |
+| Context and skills ([post 4](/blog/wtf-is-agent/context-and-skills)) | Context stable; skills thin | <span class="pill good">stable</span> |
 | Runtime and sandbox | Prototype built and tested; code mode off by default; the journeys do not exercise it | <span class="pill warn">new</span> |
 | Type check of a program before it runs | Planned, not in the executor yet | <span class="pill">later</span> |
 

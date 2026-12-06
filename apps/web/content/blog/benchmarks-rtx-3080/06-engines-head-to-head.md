@@ -89,9 +89,9 @@ On Strata a warm first token costs the same as a cold one at every length (4.58 
 
 | Gotcha | Effect |
 |---|---|
-| The GPU is shared | Run `ollama ps` first and make sure it is empty, and delete the benchmark pod afterwards |
-| Strata plans from the whole node's RAM | The pod has no memory limit, a real risk on a shared node |
-| First start downloads the model | A 40 GiB volume and a long first boot |
+| The GPU is shared | Run `ollama ps` first and make sure it is empty, and stop the benchmark container afterwards |
+| Strata plans from the whole machine's RAM | Without a memory limit, that is a real risk on a shared machine |
+| First start downloads the model | A 40 GiB download and a long first boot |
 | Model differs between engines | Strata ran the 35B model, the others the 8B |
 
 ## Where it stands, and my verdict

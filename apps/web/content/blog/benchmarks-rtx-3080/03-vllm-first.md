@@ -1,7 +1,7 @@
 ---
 title: vLLM first, and why it did not stay
 summary: April to September. The serious serving engine took the whole card, sharing the card did not hold, and the budget explains both.
-verdict: vLLM claimed 8.5 of 10 GiB for a 7B model and sharing failed twice, so Ollama became the single GPU tenant.
+verdict: vLLM claimed 8.5 of 10 GiB for a 7B model and sharing failed twice, so Ollama became the only thing on the GPU.
 date: 2026-04-19
 ---
 
@@ -25,11 +25,11 @@ The goal from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal) was one 
 
 
 <ol class="timeline">
-<li><b>Ray Serve + vLLM.</b> An inference image built in CI, served through KubeRay, with OpenTelemetry and monitoring from day one.</li>
+<li><b>Ray Serve + vLLM.</b> An inference image built in CI, served with Ray Serve, with OpenTelemetry and monitoring from day one.</li>
 <li><b>Tuned and pinned.</b> Serving Qwen2.5-7B-Instruct (AWQ 4-bit): memory from 0.85 to 0.90, prefix caching on, context capped at 4,096, concurrency limit 8 to 128. vLLM pinned back from 0.8.5 to 0.7.3.</li>
 <li><b>Ollama arrives.</b> Added next to vLLM as a multi-model server, first for the embedder. The notes already say one 7B model saturates the card.</li>
 <li><b>Chat out, OCR in.</b> A general chat model on Ollama had seen zero requests in 72 hours, so its slot became an OCR model. By then vLLM is disabled.</li>
-<li><b>A second GPU tenant.</b> Real-time speech to text added alongside Ollama using GPU time-slicing.</li>
+<li><b>A second job on the GPU.</b> Real-time speech to text added alongside Ollama using GPU time-slicing.</li>
 <li class="end"><b>Removed again.</b> Ollama alone did not need time-slicing, so both went.</li>
 </ol>
 
@@ -51,12 +51,12 @@ The top row of the chart above is the whole story of round 1. `gpu_memory_utiliz
 
 ## Round 2: sharing the card
 
-Ollama loads and unloads models on demand, so several can coexist. I had put an embedder on it earlier, then an OCR model, then added real-time speech to text through GPU time-slicing, which makes the cluster report two GPUs so two pods can each request one.
+Ollama loads and unloads models on demand, so several can coexist. I had put an embedder on it earlier, then an OCR model, then added real-time speech to text through GPU time-slicing, which makes one GPU look like two so two services can each claim one.
 
 | Gotcha | What happened | What I do now |
 |---|---|---|
-| Time-slicing does not isolate memory | Both pods became schedulable, but they still shared one 10 GiB pool. The 3 GiB for speech to text was never verified under load | Treat the budget as a sum I must check with `nvidia-smi` running both |
-| Config outside the chart | The device-plugin patch lived in `kube-system`, not in Helm | Document it, or avoid it |
+| Time-slicing does not isolate memory | Both services could start, but they still shared one 10 GiB pool. The 3 GiB for speech to text was never verified under load | Treat the budget as a sum I must check with `nvidia-smi` running both |
+| Config outside version control | The GPU-sharing setting lived outside my deployment config | Document it, or avoid it |
 | A resident model nobody called | The chat model had zero requests in 72 hours | Measure traffic before assigning VRAM. `keepAlive` went from 24 h to 10 min |
 
 The experiment lasted about four weeks and was then removed. It was a useful failure: it showed that "schedulable" and "fits" are different questions.
@@ -65,7 +65,7 @@ The experiment lasted about four weeks and was then removed. It was a useful fai
 
 - A GPU budget document stating every allocation and how to verify it (`ollama ps`, `nvidia-smi`).
 - A rule: nothing gets VRAM without measured traffic.
-- The decision to make Ollama the single GPU tenant.
+- The decision to make Ollama the only thing on the GPU.
 
 ## Where it stands, and my verdict
 
@@ -76,7 +76,7 @@ Against the starting position from [post 1](/blog/benchmarks-rtx-3080/the-chip-a
 | Fits, resident, shareable | vLLM took 8.5 of 10 GiB. Time-slicing shared the schedule, not the memory | <span class="pill bad">sharing failed twice</span> |
 | Fast enough | Not measured yet. vLLM was never benchmarked head to head | <span class="pill">untested</span> |
 | Decisions I would trust | Not measured yet | <span class="pill">untested</span> |
-| Easy to run | vLLM needed Ray, KubeRay, a custom image and a version pin. Ollama is one deployment | <span class="pill warn">Ollama simpler</span> |
+| Easy to run | vLLM needed Ray, a custom image and a version pin. Ollama is one service | <span class="pill warn">Ollama simpler</span> |
 
 | Need | vLLM + Ray | Ollama |
 |---|---|---|

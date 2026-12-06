@@ -5,7 +5,7 @@ verdict: Qwen3 8B at 40k context with a q8_0 KV cache: the only candidate that i
 date: 2026-09-26
 ---
 
-With Ollama as the only GPU tenant, one question remained: which model do I leave resident? The card gave very different answers for three candidates.
+With Ollama as the only thing on the GPU, one question remained: which model do I leave resident? The card gave very different answers for three candidates.
 
 <div class="stats">
 <div><b>12.3 <small>tok/s</small></b><span>a 14B model with 21% pushed onto the CPU</span></div>
@@ -75,7 +75,7 @@ OLLAMA_KEEP_ALIVE=10m
 
 ## What I produced
 
-- A LiteLLM front door where `local-llm` and `local-llm-think` are the same Qwen3 8B weights, differing only in a per-request thinking flag, so switching never reloads the model.
+- An OpenAI-compatible proxy in front, where two model names point at the same Qwen3 8B weights and differ only in a per-request thinking flag, so switching never reloads the model.
 - Embeddings and both rerankers moved to the CPU, so they stop competing with the language model.
 - A calculator for fit, above, that I now run before downloading any model.
 

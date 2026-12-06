@@ -78,7 +78,7 @@ Most comparisons I found are written by the vendors, so I leaned on the design p
 | Component | Status | |
 |---|---|---|
 | Memory ([post 2](/blog/wtf-is-agent/memory)) | Built, traceable; two memory journeys pass | <span class="pill warn">thin</span> |
-| Tools ([post 3](/blog/wtf-is-agent/the-toolbox)) | Running; journey suite measures discovery, chaining and failure | <span class="pill good">measured</span> |
+| Tools ([Pilot](/blog/project-waypoint/a-waypoint-i-hit-during-my-journey)) | Running; journey suite measures discovery, chaining and failure | <span class="pill good">measured</span> |
 | Loop, durability, interrupts | Running through every later change | <span class="pill good">stable</span> |
 | Failure handling | A tool that fails once is retried; one that stays down is disclosed | <span class="pill good">checked</span> |
 | Router, lanes, planner | Removed. A classifier now only suggests a label the model may ignore | <span class="pill warn">deleted</span> |

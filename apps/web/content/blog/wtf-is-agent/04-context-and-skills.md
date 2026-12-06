@@ -64,7 +64,7 @@ A **skill** is a directory: a procedure the model follows, short prompt files, a
 |---|---|
 | The prompt says when, the script does how | The model keeps the judgement, the function keeps the arithmetic |
 | Fail loudly, and list every problem at once | No fallback path hides a failure. The model sees what to fix in one go |
-| A script cannot start a process or open a socket | It runs in the sandbox from [post 6](/blog/wtf-is-agent/runtime-and-sandbox) and reaches the world only through the toolbox |
+| A script cannot start a process or open a socket | It runs in the sandbox from [post 5](/blog/wtf-is-agent/runtime-and-sandbox) and reaches the world only through Pilot |
 | The agent can write a skill from a source I point it at | It goes live without a restart. Learning skills automatically from transcripts is banned |
 | No category filter on skill search | I built one and removed it the same day: labels describe the shape of a process, not the domain, so filtering excluded relevant skills |
 
@@ -92,8 +92,8 @@ A **skill** is a directory: a procedure the model follows, short prompt files, a
 | Component | Status | |
 |---|---|---|
 | Memory ([post 2](/blog/wtf-is-agent/memory)) | Built, traceable; two memory journeys pass | <span class="pill warn">thin</span> |
-| Tools ([post 3](/blog/wtf-is-agent/the-toolbox)) | Running; journey suite measures discovery, chaining and failure | <span class="pill good">measured</span> |
-| Harness ([post 4](/blog/wtf-is-agent/the-harness)) | Running, shrinking | <span class="pill good">stable</span> |
+| Tools ([Pilot](/blog/project-waypoint/a-waypoint-i-hit-during-my-journey)) | Running; journey suite measures discovery, chaining and failure | <span class="pill good">measured</span> |
+| Harness ([post 3](/blog/wtf-is-agent/the-harness)) | Running, shrinking | <span class="pill good">stable</span> |
 | Context | Tree, big-result files, both compaction tiers built | <span class="pill good">stable</span> |
 | Skills | One skill built to cut a 22-step task to about 4. Not re-measured yet | <span class="pill warn">unproven</span> |
 

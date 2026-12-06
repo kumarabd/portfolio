@@ -5,7 +5,7 @@ verdict: A 10 GB, 760 GB/s card should fit a quantized 8B model and generate fas
 date: 2026-04-19
 ---
 
-I have one GPU: an RTX 3080 with 10 GB of memory, in the machine that runs my Kubernetes node. This series is the record of finding out what that single card can really do, written in the order it happened. It starts with the chip and the goal, because every later decision only makes sense against them.
+I have one GPU: an RTX 3080 with 10 GB of memory, in the home server that runs my agents. This series is the record of finding out what that single card can really do, written in the order it happened. It starts with the chip and the goal, because every later decision only makes sense against them.
 
 <div class="stats">
 <div><b>10 <small>GB</small></b><span>GDDR6X on a 320-bit bus</span></div>

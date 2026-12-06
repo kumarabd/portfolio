@@ -48,7 +48,7 @@ The runs are labelled as vision runs, which I take to mean image input was enabl
 
 ## Result 3: the price of testing it
 
-Running a model this size means making room for it. `bench-mode.sh` scales seven deployments to zero and restores them afterwards.
+Running a model this size means making room for it. A script pauses seven services and restores them afterwards.
 
 | Paused while benchmarking | Why |
 |---|---|
@@ -57,7 +57,7 @@ Running a model this size means making room for it. `bench-mode.sh` scales seven
 | Speech to text and text to speech | RAM |
 | The task classifier | RAM |
 
-About 11 GB of resident services go down. Until `bench-mode.sh off`, **the local LLM, embeddings, reranking, speech and the shadow-mode classifier are all unavailable.** This is [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal)'s criterion in practice: a model that cannot coexist with the rest of the stack is not a candidate for an always-on agent, however fast it is.
+About 11 GB of resident services go down. Until the script restores them, **the local LLM, embeddings, reranking, speech and the classifier are all unavailable.** This is [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal)'s criterion in practice: a model that cannot coexist with the rest of the stack is not a candidate for an always-on agent, however fast it is.
 
 ## Gotchas
 

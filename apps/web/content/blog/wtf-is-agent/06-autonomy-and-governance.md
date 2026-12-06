@@ -47,7 +47,7 @@ The question that cleared it up was **who acts at the future moment**.
 | The person asked for | Who runs at that time | So I use |
 |---|---|---|
 | "Remind me to pay bills on the 1st" | An external system | That system's own tool |
-| "Tell me when my weight drops below 70 kg" | An external system watching its own data | The same |
+| "Tell me when this price drops below $100" | An external system watching its own data | The same |
 | "Every Sunday, review my week and tell me what to change" | **The agent's own reasoning** | A wake |
 | "Check on this in three days and decide if it still matters" | **The agent's own reasoning** | A wake |
 
@@ -71,9 +71,9 @@ A question, a choice and an approval are the same thing: the turn stops and wait
 | A wait ends three ways: an answer, a one-hour timeout, or a cancel | Every wait is closed out the same way, so nothing is left pending |
 | A new unrelated message cancels a pending question | The person moved on |
 | An approval is a question, not a second mechanism | I had built them separately and merged them |
-| The approval list is separate from tool definitions | A tool's definition is intrinsic. Whether to ask is a tenant's policy |
+| The approval list is separate from tool definitions | A tool's definition is intrinsic. Whether to ask is a policy choice |
 | The same rule applies inside a program | A script that needs an approved tool is refused and told to call it directly, so it cannot lift an approval |
-| Reads run unasked, writes ask | Listing pods runs freely. Restarting one asks |
+| Reads run unasked, writes ask | Listing services runs freely. Restarting one asks |
 
 ## Stopping
 
@@ -92,8 +92,8 @@ A turn is bounded by a step limit, a retry limit and a spend budget. The rule I 
 
 | Component | Status | |
 |---|---|---|
-| Memory, tools, harness, context (posts [2](/blog/wtf-is-agent/memory) to [5](/blog/wtf-is-agent/context-and-skills)) | Built; see earlier posts | <span class="pill good">stable</span> |
-| Runtime and sandbox ([post 6](/blog/wtf-is-agent/runtime-and-sandbox)) | New, unevaluated | <span class="pill warn">new</span> |
+| Memory, tools, harness, context (posts [2](/blog/wtf-is-agent/memory) to [4](/blog/wtf-is-agent/context-and-skills)) | Built; see earlier posts | <span class="pill good">stable</span> |
+| Runtime and sandbox ([post 5](/blog/wtf-is-agent/runtime-and-sandbox)) | New, unevaluated | <span class="pill warn">new</span> |
 | Waking | One small design after two removed | <span class="pill good">stable</span> |
 | Asking and approvals | Live-verified for approve, deny, timeout and interrupt | <span class="pill good">stable</span> |
 | Asking before acting | Journeys: the 35B fast asks on an ambiguous booking; Gyro-S and the thinking 35B book it; the 8B sends an email without the address | <span class="pill warn">mixed</span> |

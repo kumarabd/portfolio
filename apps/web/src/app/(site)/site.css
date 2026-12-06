@@ -320,6 +320,16 @@ a.row-link:hover > * { transform: translateX(0.75rem); }
   .heat .hc { transition: opacity 0.45s var(--ease), transform 0.45s var(--ease); }
   .heat .hc:nth-of-type(5n+2) { transition-delay: 0.05s; } .heat .hc:nth-of-type(5n+3) { transition-delay: 0.1s; } .heat .hc:nth-of-type(5n+4) { transition-delay: 0.15s; } .heat .hc:nth-of-type(5n+5) { transition-delay: 0.2s; }
 }
+/* an engine hops between devices while a label swaps with it (Project Waypoint); still and first-state when motion is reduced */
+@keyframes hop { 0%, 30% { transform: none; } 45%, 80% { transform: translateY(var(--dy)); } 95%, 100% { transform: none; } }
+@keyframes swap-a { 0%, 34% { opacity: 1; } 40%, 84% { opacity: 0; } 90%, 100% { opacity: 1; } }
+@keyframes swap-b { 0%, 34% { opacity: 0; } 40%, 84% { opacity: 1; } 90%, 100% { opacity: 0; } }
+.diagram .swap-b { opacity: 0; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .diagram[data-in] .hop { animation: hop 7s var(--ease) infinite 1.6s; }
+  .diagram[data-in] .swap-a { animation: swap-a 7s ease infinite 1.6s; }
+  .diagram[data-in] .swap-b { animation: swap-b 7s ease infinite 1.6s; }
+}
 .diagram .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin: 0.8rem 0 0; font-size: 0.78rem; color: var(--ink-2); }
 .diagram .legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
 .diagram .legend i { width: 0.7rem; height: 0.7rem; border-radius: 3px; background: var(--bg); }

@@ -1,7 +1,7 @@
 ---
 title: The anatomy of an agent
 summary: What an autonomous agent is made of, as a conceptual system design, the order I built it in, and the six rules I followed.
-verdict: An agent is a model in a loop plus seven things around it. The loop, memory and toolbox are the spine; the rest is where I rebuilt the most.
+verdict: An agent is a model in a loop plus seven things around it. The loop, memory and tools are the spine; the rest is where I rebuilt the most.
 date: 2026-06-03
 ---
 
@@ -45,17 +45,17 @@ Everything else in this series is what it takes to make that loop **remember, re
 <path class="de" pathLength="1" style="--d:1.5s;--k:#a16207" d="M350 322 V280"/>
 <path class="de dash" style="--d:1.7s;--k:#6b6677" d="M600 362 H530 V270 H450"/>
 <g class="dn" style="--d:.1s"><rect x="20" y="110" width="130" height="56" rx="12"/><text x="85" y="135" text-anchor="middle">People</text><text class="sub" x="85" y="152" text-anchor="middle">web · chat · voice</text></g>
-<a href="/blog/wtf-is-agent/autonomy-and-governance"><g class="dn tint" style="--d:.2s;--k:#a16207"><rect x="20" y="220" width="130" height="56" rx="12"/><text x="85" y="245" text-anchor="middle">Triggers</text><text class="sub" x="85" y="262" text-anchor="middle">schedules · events</text><text class="num" x="32" y="236">07</text></g></a>
-<a href="/blog/wtf-is-agent/the-harness"><g class="dn solid" style="--d:.4s"><rect x="250" y="150" width="200" height="130" rx="16"/><text x="350" y="195" text-anchor="middle" style="font-size:17px">Harness</text><text class="sub" x="350" y="216" text-anchor="middle" style="fill:#d8d4e4">reason · act · observe</text><text class="sub" x="350" y="236" text-anchor="middle" style="fill:#d8d4e4">steers the model, stays alive</text><text class="num" x="264" y="170" style="fill:#d8d4e4">04</text></g></a>
-<a href="/blog/wtf-is-agent/context-and-skills"><g class="dn tint" style="--d:.8s;--k:#4338ca"><rect x="190" y="20" width="110" height="56" rx="12"/><text x="245" y="45" text-anchor="middle">Context</text><text class="sub" x="245" y="62" text-anchor="middle">what it sees now</text><text class="num" x="200" y="36">05</text></g></a>
+<a href="/blog/wtf-is-agent/autonomy-and-governance"><g class="dn tint" style="--d:.2s;--k:#a16207"><rect x="20" y="220" width="130" height="56" rx="12"/><text x="85" y="245" text-anchor="middle">Triggers</text><text class="sub" x="85" y="262" text-anchor="middle">schedules · events</text><text class="num" x="32" y="236">06</text></g></a>
+<a href="/blog/wtf-is-agent/the-harness"><g class="dn solid" style="--d:.4s"><rect x="250" y="150" width="200" height="130" rx="16"/><text x="350" y="195" text-anchor="middle" style="font-size:17px">Harness</text><text class="sub" x="350" y="216" text-anchor="middle" style="fill:#d8d4e4">reason · act · observe</text><text class="sub" x="350" y="236" text-anchor="middle" style="fill:#d8d4e4">steers the model, stays alive</text><text class="num" x="264" y="170" style="fill:#d8d4e4">03</text></g></a>
+<a href="/blog/wtf-is-agent/context-and-skills"><g class="dn tint" style="--d:.8s;--k:#4338ca"><rect x="190" y="20" width="110" height="56" rx="12"/><text x="245" y="45" text-anchor="middle">Context</text><text class="sub" x="245" y="62" text-anchor="middle">what it sees now</text><text class="num" x="200" y="36">04</text></g></a>
 <a href="/blog/wtf-is-agent/memory"><g class="dn tint" style="--d:.9s;--k:#0f766e"><rect x="320" y="20" width="110" height="56" rx="12"/><text x="375" y="45" text-anchor="middle">Memory</text><text class="sub" x="375" y="62" text-anchor="middle">what it keeps</text><text class="num" x="330" y="36">02</text></g></a>
-<a href="/blog/wtf-is-agent/context-and-skills"><g class="dn tint" style="--d:1s;--k:#4338ca"><rect x="450" y="20" width="110" height="56" rx="12"/><text x="505" y="45" text-anchor="middle">Skills</text><text class="sub" x="505" y="62" text-anchor="middle">how it does things</text><text class="num" x="460" y="36">05</text></g></a>
-<a href="/blog/wtf-is-agent/the-toolbox"><g class="dn tint" style="--d:1.2s;--k:#4338ca"><rect x="600" y="60" width="140" height="56" rx="12"/><text x="670" y="85" text-anchor="middle">Tools</text><text class="sub" x="670" y="102" text-anchor="middle">one door to the world</text><text class="num" x="612" y="76">03</text></g></a>
+<a href="/blog/wtf-is-agent/context-and-skills"><g class="dn tint" style="--d:1s;--k:#4338ca"><rect x="450" y="20" width="110" height="56" rx="12"/><text x="505" y="45" text-anchor="middle">Skills</text><text class="sub" x="505" y="62" text-anchor="middle">how it does things</text><text class="num" x="460" y="36">04</text></g></a>
+<a href="/blog/project-waypoint/a-waypoint-i-hit-during-my-journey"><g class="dn tint" style="--d:1.2s;--k:#4338ca"><rect x="600" y="60" width="140" height="56" rx="12"/><text x="670" y="85" text-anchor="middle">Tools</text><text class="sub" x="670" y="102" text-anchor="middle">one door to the world</text><text class="num" x="612" y="76">Pilot</text></g></a>
 <g style="--k:#be185d"><rect class="box dl" style="--d:1.3s" x="580" y="170" width="160" height="124" rx="16"/><text class="tag dl" style="--d:1.3s" x="594" y="190">Sandbox</text></g>
-<a href="/blog/wtf-is-agent/runtime-and-sandbox"><g class="dn tint" style="--d:1.4s;--k:#be185d"><rect x="600" y="206" width="120" height="56" rx="12"/><text x="660" y="231" text-anchor="middle">Runtime</text><text class="sub" x="660" y="248" text-anchor="middle">runs its code</text><text class="num" x="612" y="222">06</text></g></a>
+<a href="/blog/wtf-is-agent/runtime-and-sandbox"><g class="dn tint" style="--d:1.4s;--k:#be185d"><rect x="600" y="206" width="120" height="56" rx="12"/><text x="660" y="231" text-anchor="middle">Runtime</text><text class="sub" x="660" y="248" text-anchor="middle">runs its code</text><text class="num" x="612" y="222">05</text></g></a>
 <text class="sub dl" style="--d:1.4s" x="660" y="282" text-anchor="middle">no keys · no network</text>
-<a href="/blog/wtf-is-agent/autonomy-and-governance"><g class="dn tint" style="--d:1.5s;--k:#a16207"><rect x="250" y="322" width="200" height="56" rx="12"/><text x="350" y="347" text-anchor="middle">Governance</text><text class="sub" x="350" y="364" text-anchor="middle">approvals · budgets · stop</text><text class="num" x="262" y="338">07</text></g></a>
-<a href="/blog/wtf-is-agent/knowing-it-works"><g class="dn" style="--d:1.6s;--k:#6b6677"><rect x="600" y="334" width="140" height="56" rx="12" stroke-dasharray="5 4"/><text x="670" y="359" text-anchor="middle">Evals</text><text class="sub" x="670" y="376" text-anchor="middle">does it decide right?</text><text class="num" x="612" y="350">08</text></g></a>
+<a href="/blog/wtf-is-agent/autonomy-and-governance"><g class="dn tint" style="--d:1.5s;--k:#a16207"><rect x="250" y="322" width="200" height="56" rx="12"/><text x="350" y="347" text-anchor="middle">Governance</text><text class="sub" x="350" y="364" text-anchor="middle">approvals · budgets · stop</text><text class="num" x="262" y="338">06</text></g></a>
+<a href="/blog/wtf-is-agent/knowing-it-works"><g class="dn" style="--d:1.6s;--k:#6b6677"><rect x="600" y="334" width="140" height="56" rx="12" stroke-dasharray="5 4"/><text x="670" y="359" text-anchor="middle">Evals</text><text class="sub" x="670" y="376" text-anchor="middle">does it decide right?</text><text class="num" x="612" y="350">07</text></g></a>
 <g class="dn bar-state" style="--d:1.8s"><rect x="20" y="404" width="720" height="26" rx="10"/><text class="sub" x="380" y="421" text-anchor="middle">Durable state under everything: sessions, tasks, memory, results</text></g>
 <circle class="pk" r="5" style="--k:#a16207"><animateMotion dur="4.8s" begin="0s" repeatCount="indefinite" path="M150 138 C200 138 200 190 250 190 L450 185 C520 185 520 88 600 88"/></circle>
 <circle class="pk" r="5" style="--k:#be185d"><animateMotion dur="4.8s" begin="-2.4s" repeatCount="indefinite" path="M150 248 C200 248 200 240 250 240 L450 235 L600 235"/></circle>
@@ -67,12 +67,12 @@ Everything else in this series is what it takes to make that loop **remember, re
 | Need | Without it | Component | Post |
 |---|---|---|---|
 | Remember across sessions | It forgets me every morning | Memory | [02](/blog/wtf-is-agent/memory) |
-| Reach the world | It can only talk | Tools | [03](/blog/wtf-is-agent/the-toolbox) |
-| Survive failure and interruption | A crash loses the task | Harness | [04](/blog/wtf-is-agent/the-harness) |
-| Know what to read and how to work | The prompt overflows, or it improvises every time | Context and skills | [05](/blog/wtf-is-agent/context-and-skills) |
-| Run code without trusting it | One bad program owns the machine | Runtime and sandbox | [06](/blog/wtf-is-agent/runtime-and-sandbox) |
-| Act without being asked, and stay in bounds | It only reacts, or runs away | Triggers and governance | [07](/blog/wtf-is-agent/autonomy-and-governance) |
-| Be trusted | No way to check it | Evals | [08](/blog/wtf-is-agent/knowing-it-works) |
+| Reach the world | It can only talk | Tools | [Pilot](/blog/project-waypoint/a-waypoint-i-hit-during-my-journey) |
+| Survive failure and interruption | A crash loses the task | Harness | [03](/blog/wtf-is-agent/the-harness) |
+| Know what to read and how to work | The prompt overflows, or it improvises every time | Context and skills | [04](/blog/wtf-is-agent/context-and-skills) |
+| Run code without trusting it | One bad program owns the machine | Runtime and sandbox | [05](/blog/wtf-is-agent/runtime-and-sandbox) |
+| Act without being asked, and stay in bounds | It only reacts, or runs away | Triggers and governance | [06](/blog/wtf-is-agent/autonomy-and-governance) |
+| Be trusted | No way to check it | Evals | [07](/blog/wtf-is-agent/knowing-it-works) |
 
 ## The order I built it in
 
