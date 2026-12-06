@@ -11,7 +11,7 @@
         "summary": "Agents reach the world by carrying keys, with no one place to manage what they connect to. Why I started Waypoint, and the system I want instead.",
         "date": "2026-12-05",
         "when": "Dec 5, 2026",
-        "verdict": "Agents today carry the keys to every system they touch, and nothing manages those connections in one place, least of all when a system lives on my laptop or someone else's machine. Waypoint gives agents a front desk instead: one door to every system, wherever it runs, and the keys never leave the building they open.",
+        "verdict": "MCP gave agents a standard way to call tools, but every agent still keeps its own list of servers and its own copies of my credentials. Waypoint is one front door I set up for myself, with everything I own behind it: my laptop, my home server, my cloud. Agents only ever see that door, and the keys never leave my machines.",
         "draft": false,
         "minutes": 13
       }
