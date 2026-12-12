@@ -7,7 +7,7 @@ date: 2026-11-16
 
 Traditional programming goes: *rules + data → answers*. Machine learning flips it: *data + answers → rules*. You provide examples with the right answers attached, and a training procedure works out the rules.
 
-## The problem
+## Why rules fail
 
 Writing the rules by hand is the hard part. A spam filter has a thousand edge cases; an image classifier cannot be expressed as a list of conditions. The alternative is to show the program enough examples that it can find the boundary itself, and then trust it only where it can be checked.
 

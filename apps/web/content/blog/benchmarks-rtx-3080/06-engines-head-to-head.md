@@ -14,11 +14,9 @@ date: 2026-11-11
 <div><b>42×</b><span>slower warm first token on Strata, which did not reuse a prompt in my run</span></div>
 </div>
 
-## The problem
+## The comparison
 
 An engine can cost speed in three places: decoding, the first token, and what happens when requests overlap. Decode is the easy one to measure. The first token depends on prompt reuse: an agent resends a long system prompt every turn, so reusing a cached prompt is the difference between a fast loop and a slow one. Concurrency is where batching can pay, because one pass over the weights can serve several streams.
-
-## The design
 
 The same model, prompts and client in front of Ollama and the llama.cpp server. Later, Strata, a different engine, ran the 35B mixture-of-experts model through the same harness. The model differs from the other runs, so compare engine behaviour, not absolute speed.
 
@@ -43,7 +41,7 @@ A warm first token, the same prompt again, is 0.16 to 0.20 s on both. Against th
 <div class="chart">
 <div class="cap">Decode speed against the bandwidth ceiling <small>Qwen3 8B Q4_K_M; the line is 151 tok/s</small></div>
 <div class="row"><span class="k">Ceiling</span><span class="bar"><i style="--w:100%"></i></span><span class="v">151</span></div>
-<div class="row"><span class="k">llama-bench, empty</span><span class="bar a3"><i style="--w:79%"></i><u style="--at:100%"></u></span><span class="v">119.3 · 79%</span></div>
+<div class="row"><span class="k">Engine bench, empty</span><span class="bar a3"><i style="--w:79%"></i><u style="--at:100%"></u></span><span class="v">119.3 · 79%</span></div>
 <div class="row"><span class="k">llama-server, 1k</span><span class="bar a2"><i style="--w:72.3%"></i><u style="--at:100%"></u></span><span class="v">109.2 · 72%</span></div>
 <div class="row"><span class="k">Ollama, 1k</span><span class="bar a4"><i style="--w:67.1%"></i><u style="--at:100%"></u></span><span class="v">101.3 · 67%</span></div>
 <div class="row"><span class="k">llama-server, 14k</span><span class="bar a2"><i style="--w:54.3%"></i><u style="--at:100%"></u></span><span class="v">82.0 · 54%</span></div>
@@ -76,7 +74,7 @@ With one slot per model, extra requests queue and aggregate speed stays flat nea
 
 On Strata a warm first token costs the same as a cold one at every length: 4.58 s against 4.58 s at 8k, and 0.75 s against 0.75 s at 1k. In this run it did not reuse a cached prompt, while Ollama does. I ran only the 35B pack, so I cannot say whether that is the engine, the pack or a setting. For an agent that resends a 10k-token catalog every turn, that is a **42× difference** at 14k. Strata does process long prompts about 1.5 times faster than llama.cpp's best split (about 1,300 against 840 tok/s) and generates about 20% slower, with a different quantization, so treat that as rough.
 
-## Where it stands
+## What I learned
 
 | Question | Answer | |
 |---|---|---|
@@ -86,4 +84,4 @@ On Strata a warm first token costs the same as a cold one at every length: 4.58 
 | What does Ollama cost? | 2 to 8% decode, under 6% first token | <span class="pill good">small</span> |
 | Can an engine reuse a prompt? | Ollama and llama.cpp yes. Strata, with the 35B pack in this run, no | <span class="pill bad">decides it</span> |
 
-**Verdict: stay on Ollama.** It costs 2 to 8% against the engine underneath, and gives me model management for free. If agents ever run in parallel, a llama-server with 4 slots gives 2.5× the aggregate. Strata, as I ran it, is out for agent loops until a prompt can be reused, because that single behaviour turns a 0.2 s step into 8 s. On the models I have run, speed is settled. Whether a bigger model is worth its cost is a quality question, and that is next.
+**Stay on Ollama.** It costs 2 to 8% against the engine underneath, and gives me model management for free. If agents ever run in parallel, a llama-server with 4 slots gives 2.5× the aggregate. Strata, as I ran it, is out for agent loops until a prompt can be reused, because that single behaviour turns a 0.2 s step into 8 s. On the models I have run, speed is settled. Whether a bigger model is worth its cost is a quality question, and that is next.

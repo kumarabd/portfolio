@@ -11,7 +11,7 @@ I have one GPU: an RTX 3080 with 10 GB of memory, in the home server that runs m
 - **Always on.** No cold starts, no quota, nothing that stops when a subscription lapses.
 - **No per-token meter.** An agent that loops a hundred times to finish a task should cost electricity, not dollars.
 
-The question this series answers is whether one 10 GB card can carry that, and where it gives out.
+The question this series answers is whether one 10 GB card can carry that, and where it gives out. I start with the chip because every later decision is a move inside its limits.
 
 <div class="stats">
 <div><b>10 <small>GB</small></b><span>GDDR6X on a 320-bit bus</span></div>
@@ -20,7 +20,7 @@ The question this series answers is whether one 10 GB card can carry that, and w
 <div><b>320 <small>W</small></b><span>board power, always on</span></div>
 </div>
 
-## The problem
+## The card on paper
 
 Two numbers decide what this card can do. Divide compute by bandwidth and you get its *balance*: about 39 operations per byte moved. Generating text does very few operations on each byte it reads, because every weight is read to produce one token. That job is **bandwidth-bound**, so the 760 GB/s matters more than the TFLOPS.
 
@@ -28,7 +28,7 @@ The third number, **10 GB**, is a cliff and not a slope. A model that needs 10.5
 
 The card began as the home of the whole stack, chat, embeddings, speech and OCR included, and ended as the home of one language model. The record of that narrowing is the series.
 
-## The plan
+## The questions
 
 What would count as done:
 
@@ -49,9 +49,9 @@ The datasheet already makes claims. These are the ones the rest of the series te
 | Can several jobs share the card? | Only if their memory sums to under 10 GB | [Post 3](/blog/benchmarks-rtx-3080/vllm-first) |
 | Is a small model good enough to decide? | The paper cannot say | [Post 7](/blog/benchmarks-rtx-3080/does-bigger-pay-off) |
 
-## Where it stands
+## The starting line
 
-Nothing is measured yet, so this is the starting position:
+Nothing is measured yet, so this is where the series begins:
 
 | Criterion | Status |
 |---|---|
@@ -60,4 +60,4 @@ Nothing is measured yet, so this is the starting position:
 | Decisions I would trust | <span class="pill">unknown</span> |
 | Easy to run | <span class="pill">unknown</span> |
 
-**Verdict: worth testing.** The datasheet says a small quantized model fits with room to spare and generates fast. The two things it cannot tell me, whether the card can be shared and whether a model this small decides well enough, are the ones that decide the goal, and they are what the next seven posts are about.
+**Worth testing.** The datasheet says a small quantized model fits with room to spare and generates fast. The two things it cannot tell me, whether the card can be shared and whether a model this small decides well enough, are the ones that decide the goal, and they are what the next seven posts are about. Next: the instruments.

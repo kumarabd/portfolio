@@ -7,7 +7,7 @@ date: 2026-11-16
 
 "AI" is used for everything from a spam filter to a chatbot to a science-fiction robot. That is not sloppiness so much as history: the term has always been a moving label for *software that does something we used to think needed a person*.
 
-## The problem
+## Why the word does too much
 
 The label collapses four different things into one word. A rule-based chess program, a spam filter, a photo tagger and a chat assistant are all called AI, and they have very little in common in practice. Most arguments about what AI can or cannot do are really arguments between layers.
 

@@ -7,11 +7,11 @@ date: 2026-11-16
 
 The line from the last post has two parameters and can only ever be a straight line. Real problems are not straight lines. Neural networks are a way to get flexible, curvy functions out of the same fit-by-nudging recipe.
 
-## The problem
+## Why a line is not enough
 
 A linear model cannot separate a photo of a cat from one of a dog, because no straight boundary in pixel space does the job. The fix is to compose many simple units, each making a small decision, into a function that can bend as much as the data requires.
 
-## The mechanism
+## The machine
 
 | Piece | What it does |
 |---|---|

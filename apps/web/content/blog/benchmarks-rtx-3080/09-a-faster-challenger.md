@@ -14,11 +14,11 @@ After the 35B, I ran a different kind of candidate: **Gyro-S**, a lighter pack o
 <div><b>3.2 <small>s</small></b><span>cold first token at 8k, slower than Ollama's 1.9 s</span></div>
 </div>
 
-## The problem
+## The split
 
 The series had reached an uncomfortable split: the 8B is fast and fits but decides worse; the 35B decides better but cannot coexist with the stack. A candidate that keeps the 35B's quality while fitting like the 8B would change the answer. Failing that, a model fast enough to make its weaker decisions cheaper is still worth measuring.
 
-## The design
+## The same harness
 
 The same harness as every other engine, at 1k, 4k and 8k context, with the warm-start case that matters to an agent loop: the same prompt resent. Quality is the corrected journey suite, 27 scenarios sampled three times, plus the 15-prompt tool-calling check.
 

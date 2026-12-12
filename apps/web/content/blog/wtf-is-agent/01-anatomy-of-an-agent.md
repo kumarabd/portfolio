@@ -5,6 +5,8 @@ verdict: An agent is a model in a loop plus seven things around it. The loop, me
 date: 2026-06-03
 ---
 
+The first version of my agent could only talk. It forgot me every morning, it could not touch a file, and a crash lost the task. The loop was the easy part. Everything around it was the work.
+
 A language model only produces text. An agent is that model in a loop where it can also act: it decides the next step, calls a tool, folds the result back in, and stops when the job is done. Everything else in this series is what it takes to make that loop **remember, reach the world, survive failure, run safely, act unprompted and be trusted**.
 
 This series takes a multi-agent system I built apart one component at a time: what I tried, what I deleted, and what already exists. This post is the map.
@@ -16,7 +18,7 @@ This series takes a multi-agent system I built apart one component at a time: wh
 <div><b>Memory</b><span>the component I started with</span></div>
 </div>
 
-## The problem
+## What the loop needs
 
 A model in a loop can act, but on its own it cannot do any of the things that make acting useful: it forgets between sessions, it can only talk, a crash loses the task, the prompt overflows, one bad program owns the machine, and nothing checks whether its decisions are right.
 
@@ -30,7 +32,7 @@ A model in a loop can act, but on its own it cannot do any of the things that ma
 | Act without being asked, and stay in bounds | It only reacts, or runs away | Triggers and governance |
 | Be trusted | No way to check it | Evals |
 
-## The design
+## The map
 
 <div class="diagram">
 <div class="cap">An autonomous agent, as a system <small>Click a component for its post. Knowledge comes in from the top, actions leave on the right, guardrails sit underneath. The dots are a request travelling through.</small></div>
@@ -85,7 +87,7 @@ I surveyed each area before building. Each post gives the detail; this is the ma
 | Runtime and sandbox | Containers, microVMs, user-space kernels, WebAssembly | One execution interface, after two rewrites |
 | Coding work | Claude Code, Codex and other coding agents | Hosted, not rebuilt |
 
-## Where it stands
+## What held
 
 | Component | Status | |
 |---|---|---|
@@ -97,4 +99,4 @@ I surveyed each area before building. Each post gives the detail; this is the ma
 | Triggers and governance | Waking redesigned three times, now small | <span class="pill warn">churning</span> |
 | Evals | Four suites; the 9/24 ceiling was a measurement fault, fixed; journeys now measure whole tasks | <span class="pill good">rebuilt</span> |
 
-**Verdict: the spine held and the edges moved.** The harness, memory and tools kept their shape through every rewrite. Runtime, sandbox and waking were redesigned repeatedly. Evals was the thinnest part and is now the most changed: its first ceiling was a measurement fault, and the journey suite is the first test that checks what the agent actually does. Next: memory, the first thing I built.
+**The spine held and the edges moved.** The harness, memory and tools kept their shape through every rewrite. Runtime, sandbox and waking were redesigned repeatedly. Evals was the thinnest part and is now the most changed: its first ceiling was a measurement fault, and the journey suite is the first test that checks what the agent actually does. Next: memory, the first thing I built.

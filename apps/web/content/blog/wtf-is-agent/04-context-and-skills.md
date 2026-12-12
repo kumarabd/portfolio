@@ -14,9 +14,9 @@ A model only knows what is in its prompt on this call. Everything the agent does
 <div><b>0</b><span>messages ever deleted</span></div>
 </div>
 
-## The problem
+## The task that changed the design
 
-Two costs. The first is space: the conversation outgrows the window, big tool results crowd out the request, and deleting old messages loses what happened. The second is steps: a model-only loop pays a full model call for every mechanical step.
+One planning task took 570 seconds. When I read the trace, the model had taken 22 steps. Running the tools was 0 to 5% of the wall time. The rest was the model deciding, one step at a time: finding tools, reading a catalog, hand-building a batch with its own ids, retrying a failing call.
 
 <div class="chart">
 <div class="cap">Model steps for one planning task <small>What I observed, and what moving the mechanical steps into a script should need</small></div>
@@ -25,9 +25,11 @@ Two costs. The first is space: the conversation outgrows the window, big tool re
 <div class="legend"><span>One task took 570 s. Running the tools was 0 to 5% of that. The rest was the model deciding, one step at a time.</span></div>
 </div>
 
-**Latency is the number of model steps, not the cost of the tools.** The steps were mechanical: finding tools, reading a catalog, hand-building a batch with its own ids, retrying a failing call. Prose in a prompt cannot make those deterministic. A script can.
+**Latency is the number of model steps, not the cost of the tools.** The steps were mechanical: prose in a prompt could not make them deterministic. A script could.
 
-## The design
+## The prompt is a view
+
+The other half was space. The conversation outgrows the window, big tool results crowd out the request, and deleting old messages loses what happened. I stopped treating the prompt as a copy of the conversation and made it a derived view over everything that was said.
 
 <div class="diagram">
 <div class="cap">The prompt is a view over everything <small>Everything said is kept. The prompt shows summaries of old turns, this turn in full, and references to big results. The gauge shows when it compacts.</small></div>
@@ -58,9 +60,9 @@ Two costs. The first is space: the conversation outgrows the window, big tool re
 | Nothing is deleted | The prompt is a derived view over an immutable store, so compaction changes what is shown, not what is kept |
 | Memory enters on two triggers only | At the start of a conversation, or when the model asks. Re-judging relevance on every call would break the prompt cache, and cache stability won |
 
-### Skills
+## Skills
 
-A **skill** is a bundle: a procedure the model follows, short prompt files, and scripts it can call as functions. The reason is the measurement above, not a taste. The model asks what is missing, writes a plan, and calls one function that checks everything, builds the batch, dry-runs it and applies it all or nothing.
+A **skill** is a bundle: a procedure the model follows, short prompt files, and scripts it can call as functions. The reason is the 22-step task above, not a taste. The model asks what is missing, writes a plan, and calls one function that checks everything, builds the batch, dry-runs it and applies it all or nothing.
 
 | Skill rule | Why |
 |---|---|
@@ -78,7 +80,7 @@ A **skill** is a bundle: a procedure the model follows, short prompt files, and 
 | An immutable store plus a summary tree | [LCM: Lossless Context Management](https://arxiv.org/abs/2605.04050) | The shape of my prompt. The authors' benchmarks are their own results |
 | Skills with progressive disclosure | [Anthropic's Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) | Load a skill's body only when it applies |
 
-## Where it stands
+## What I learned
 
 | Component | Status | |
 |---|---|---|
@@ -88,4 +90,4 @@ A **skill** is a bundle: a procedure the model follows, short prompt files, and 
 | Context | Tree, big-result files, both compaction tiers built | <span class="pill good">stable</span> |
 | Skills | One skill built to cut a 22-step task to about 4. Not re-measured yet | <span class="pill warn">unproven</span> |
 
-**Verdict: the context design is sound and the skill idea is promising, not proven.** The 22 steps were measured; the 4 is what the script should need, and I have not re-run it. Most skills I wanted are not written. The principle generalises: find where the steps are mechanical and give them to code. Next: where that code runs.
+**The context design is sound and the skill idea is promising, not proven.** The 22 steps were measured; the 4 is what the script should need, and I have not re-run it. Most skills I wanted are not written. The principle generalises: find where the steps are mechanical and give them to code. Next: where that code runs.

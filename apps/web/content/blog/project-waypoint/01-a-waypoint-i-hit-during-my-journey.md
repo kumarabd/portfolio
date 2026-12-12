@@ -15,7 +15,7 @@ That is the agent problem exactly. Every agent today reaches the world by carryi
 <div><b>Any machine</b><span>My laptop, my phone, my home server and my cloud all join the same way.</span></div>
 </div>
 
-## The problem
+## Why agents carry keys
 
 Two things are broken at once.
 
@@ -92,7 +92,7 @@ I solved the second part once already, with the first version of Pilot: one hub 
 
 The wall was structural: Pilot and every engine assumed one computer. A second machine could not join, and the only thing standing between a bad caller and a key was the fence.
 
-## The design
+## The front desk and the doormen
 
 The contractor only ever talks to the front desk. The desk knows which building has what, and only the desk can drive the private road to my buildings. Inside each one, its own doorman, Pilot, holds its keys.
 
@@ -137,11 +137,11 @@ The contractor only ever talks to the front desk. The desk knows which building 
 | The keys stay in the building | Each doorman keeps the keys to their own building | Credentials stay in each machine's Pilot, sealed |
 | The desk holds no keys | The front desk can ask a doorman, not open a door | Tower routes calls and holds no credentials |
 | A private road | Only my desk can drive to my buildings | A private network (VPN) lets my Tower reach only my machines |
-| Closed is shown, not hidden | "The cabin is closed today", not a quiet substitute | An offline machine leaves the list, and its apps answer "maps is on home-server, which is offline" |
+| Closed is shown, not hidden | "The cabin is closed today", not a quiet substitute | An offline machine leaves the list, and its apps answer "maps is on my home server, which is offline" |
 
 If a system moves from the cloud to a home server, the contractor still asks for "the records". Only the front desk's directory changes; the agent's tool names stay the same. That is the point of putting one desk in front of every building.
 
-## Where it stands
+## What the design leaves open
 
 | Part | Status | |
 |---|---|---|
@@ -151,4 +151,4 @@ If a system moves from the cloud to a home server, the contractor still asks for
 | Tower | Not built yet | <span class="pill">later</span> |
 | Other machines join, and systems move | After Tower proves itself with one machine behind it | <span class="pill">later</span> |
 
-**Verdict: stop handing agents the keys.** Pilot already kept keys away from agents, but only inside one fence. Waypoint keeps that rule everywhere: one front desk I own, in front of every system I own, on the internet, on my laptop or at home, and each machine's own Pilot holding its keys, joined behind one door by Tower. Next: rewriting Pilot in Rust, and why connections became data.
+**Stop handing agents the keys.** Pilot already kept keys away from agents, but only inside one fence. Waypoint keeps that rule everywhere: one front desk I own, in front of every system I own, on the internet, on my laptop or at home, and each machine's own Pilot holding its keys, joined behind one door by Tower. Next: rewriting Pilot in Rust, and why connections became data.

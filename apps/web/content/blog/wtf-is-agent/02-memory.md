@@ -5,7 +5,7 @@ verdict: Store the raw text, keep facts small, derive everything else, and make 
 date: 2026-06-03
 ---
 
-An agent that forgets is a chatbot, so memory was the first thing I built. It was also the thing I rebuilt most. Where I ended up is one rule: **every belief the agent holds must point back to the words it came from.**
+An agent that forgets is a chatbot, so memory was the first thing I built. It was also the thing I rebuilt most. The first version was too clever.
 
 <div class="stats">
 <div><b>3</b><span>layers: raw text, facts, conclusions</span></div>
@@ -14,11 +14,17 @@ An agent that forgets is a chatbot, so memory was the first thing I built. It wa
 <div><b>2</b><span>memory journeys in the suite; the 35B passed all six samples</span></div>
 </div>
 
-## The problem
+## The first build
 
-A memory system has to do three things at once: remember across sessions, cite where a belief came from, and forget a thing together with everything derived from it. Most systems do one or two. A summary without a source cannot be checked; a fact without a history cannot be corrected; a deletion that leaves its conclusions behind is not a deletion.
+I started with a mining pipeline. It read conversations, pulled out entities and rules, clustered them into a knowledge graph, and consolidated in the background. It looked like the right shape: facts flowing into a graph, the graph getting smarter over time.
 
-## The design
+The problem was that every belief was a conclusion built on a guess. Nothing pointed back to the words that produced it, so when a fact was wrong I could not say why. The pipeline was also heavy: mining, clustering and consolidation each had their own failure modes, and none of them was easy to test. I took the whole thing out once the rebuild replaced it.
+
+## The rebuild
+
+I rebuilt memory on a published design, following Hindsight's four operations: **retain** (store a payload, extract facts), **recall** (find what is relevant), **reflect** (answer a question over what is stored) and **mental models** (a written answer about the user that is refreshed and cites its sources).
+
+The rule underneath is one sentence: **every belief the agent holds must point back to the words it came from.**
 
 <div class="diagram">
 <div class="cap">Three layers, one trail <small>Every record points to what it was formed from. Forgetting a payload walks that trail upward.</small></div>
@@ -43,7 +49,9 @@ A memory system has to do three things at once: remember across sessions, cite w
 </svg>
 </div>
 
-Four operations sit on top of that: **retain** (store a payload, extract facts), **recall** (find what is relevant), **reflect** (answer a question over what is stored) and **mental models** (a written answer about the user that is refreshed and cites its sources).
+Three layers: raw text at the bottom, small facts in the middle, conclusions on top. One provenance table joins every kind of record, so a profile, a relation and an observation all cite their sources the same way. Forgetting a payload walks the trail upward and removes the facts only it supported, and every conclusion formed from them.
+
+## What I decided
 
 | Decision | Why | The lesson behind it |
 |---|---|---|
@@ -68,7 +76,7 @@ I read the main systems before rebuilding. What each keeps of where a memory cam
 
 This is from my reading of the papers and, for Hindsight, its released code. I first believed that nobody had lineage or deletion. That was **wrong**: Hindsight's code has both for observations. What remains different is breadth, one trail covering profiles, relations and written answers, and history for conclusions.
 
-## Where it stands
+## What I learned
 
 | Question | Answer | |
 |---|---|---|
@@ -78,4 +86,4 @@ This is from my reading of the papers and, for Hindsight, its released code. I f
 | Does it help the agent decide better? | Two journeys pass (a preference recalled, a fact saved); no with/without comparison | <span class="pill warn">thin</span> |
 | Do conclusions earn their cost? | No with/without comparison yet | <span class="pill bad">unproven</span> |
 
-**Verdict: the design is sound and still under-tested.** The traceability and forgetting work as designed, and the journey suite now gives the memory layer a first signal: two scenarios, and the 35B passes all six samples (the thinking 8B misses one). That is not a memory benchmark. I still have no measurement that the derived layers improve what the agent does, which is the next thing I owe this component. Next: the harness, the loop that keeps that agent running.
+**The design is sound and still under-tested.** The traceability and forgetting work as designed, and the journey suite now gives the memory layer a first signal: two scenarios, and the 35B passes all six samples (the thinking 8B misses one). That is not a memory benchmark. I still have no measurement that the derived layers improve what the agent does, which is the next thing I owe this component. Next: the harness, the loop that keeps that agent running.

@@ -5,7 +5,9 @@ verdict: A suite can cap every model by counting cases no model can pass. Exclud
 date: 2026-10-26
 ---
 
-An agent makes a judgement on every request: do the work now, ask, schedule it, answer, or something else. Get it wrong and a whole run is wasted. So I do not build on that judgement until I have measured it. **Evals are the component I trust least in my own system, and the one that changed the most decisions.** The first version looked like it had found a ceiling no model could beat. It had found a hole in the instrument.
+An agent makes a judgement on every request: do the work now, ask, schedule it, answer, or something else. Get it wrong and a whole run is wasted. So I do not build on that judgement until I have measured it. **Evals are the component I trust least in my own system, and the one that changed the most decisions.**
+
+The first version looked like it had found a ceiling no model could beat. It had found a hole in the instrument.
 
 <div class="stats">
 <div><b>4</b><span>suites: start decisions, routing, delegation, journeys</span></div>
@@ -14,13 +16,13 @@ An agent makes a judgement on every request: do the work now, ask, schedule it, 
 <div><b>72 / 81</b><span>journeys passed by the 35B; the 8B passed 32</span></div>
 </div>
 
-## The problem
+## The ceiling
 
 The first suite had 32 cases in nine categories, plus 30 held out. Its hardest category was "start a task now". The runs landed on 9 of 24. The natural reading was a model limit: two very different models, the same score, so the problem must be the task.
 
 It was not. A task needs a skill to follow. Some of those cases asked for work no skill in the catalog matched, so the right answer could not be given; the suite counted the miss against the model anyway. Triage had a second, larger version of the same fault: it was scoring capability and live-data cases, which need a tool to answer, in a mode with no tools. The ceiling was the suite counting unwinnable cases as failures.
 
-## The design
+## Fixing the instrument
 
 The fix is not a prompt tweak:
 
@@ -34,7 +36,7 @@ The fix is not a prompt tweak:
 
 The suite now has regression tests of its own. Every case must be scorable by some mode; a start case with no matching skill must be marked unreachable; the interval must be deterministic; a target with a thinking setting must send it. The journey suite goes further: every scenario carries a scripted oracle that must pass its own checks, and a test asserts that answering "Sure, done." passes none of them. **A scenario nobody can pass, or one anybody can pass with a lazy answer, cannot be added.** The ceiling was the instrument. Fixing it was worth more than any model swap.
 
-## What the suite found
+## What the journeys found
 
 The journey suite is the current test: 27 scenarios in a fake world, each sampled three times. A scenario is a person's request and a small world with real tool results: flights, hotels, weather, a browser, a calendar, tasks, memory, a finance service. A run passes only when every check passes: the calls made, the world afterwards, the final answer, no invented tools, no repeated calls.
 
@@ -77,7 +79,7 @@ The held-out page case is the one I would not have written without the suite. Th
 
 "Plan my week" is the one case no model solves: best one of three (Gyro-S fast and the 35B with the production prompt), and every 8B run and the 35B fast run on the suite prompt are 0 of 3. The request is ordinary: a report due Friday, groceries before Friday, slides before a Thursday review, a dentist appointment at 3pm that clashes with it. The models can call the tools; they cannot hold the constraints and notice the clash. Tool use is solved before planning is.
 
-## What it changed
+## What it changed in the build
 
 The suite changed decisions, not just scores. It kept the classifier a hint: it was 0.97 confident on "plan my trip" and 0.96 confident on the same request with "in 1 minute" added, but labelled it conversation, so the conversation decides and the label only suggests. It demoted the 8B: the corrected journeys give the 35B 72 of 81 and the 8B 32. And it found the page failure above, which no speed benchmark would have surfaced.
 
@@ -92,7 +94,7 @@ The suite changed decisions, not just scores. It kept the classifier a hint: it 
 
 Most comparisons of these are written by vendors, so I only kept the shape of each. I wrote my own because the things I needed to check are my own agent's decisions and actions, and the cases are mine. The cost is that nothing outside the suite can tell me it is wrong. The regression tests are the inside check: they make a case nobody can pass, or one anybody can pass with a lazy answer, fail before a model is called.
 
-## Where it stands
+## What I learned
 
 | Component | Status | |
 |---|---|---|
@@ -105,4 +107,4 @@ Most comparisons of these are written by vendors, so I only kept the shape of ea
 | Start decisions | The old suite's 9/24 ceiling was a case-counting fault and is fixed; journeys are now the main test | <span class="pill good">fixed</span> |
 | Journeys | 27 scenarios, 3 samples: 35B 72/81, Gyro-S 71/81, 8B 32/81 | <span class="pill good">new</span> |
 
-**Verdict: the instrument was the weakest part, and fixing it changed the answer.** One suite demoted the classifier; the corrected one demoted the 8B. The 35B is worth its cost on multi-step tool work: 72 of 81 against 32, and the gap is tool use and planning, not small talk. But the same suite shows the 35B's thinking mode following a page's instruction to book, six of six, while fast mode refuses. The 35B is the best tool user I have measured and its thinking mode the one I trust least to resist a page; the setting is part of the decision. Memory and Pilot's code mode still need their own evals; code mode has none. But the biggest lesson is the one I keep relearning: **check the test before you trust the score.** The 9 of 24 was not a model ceiling. It was the suite counting cases no model could pass. Next: the finale, everything I built and then deleted.
+**The instrument was the weakest part, and fixing it changed the answer.** One suite demoted the classifier; the corrected one demoted the 8B. The 35B is worth its cost on multi-step tool work: 72 of 81 against 32, and the gap is tool use and planning, not small talk. But the same suite shows the 35B's thinking mode following a page's instruction to book, six of six, while fast mode refuses. The 35B is the best tool user I have measured and its thinking mode the one I trust least to resist a page; the setting is part of the decision. Memory and Pilot's code mode still need their own evals; code mode has none. But the biggest lesson is the one I keep relearning: **check the test before you trust the score.** The 9 of 24 was not a model ceiling. It was the suite counting cases no model could pass. Next: the finale, everything I built and then deleted.

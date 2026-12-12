@@ -14,15 +14,13 @@ With the model chosen, I wanted to know how close the card gets to what the data
 <div><b>67 <small>tok/s</small></b><span>a 35B mixture-of-experts model with experts partly on CPU</span></div>
 </div>
 
-## The problem
+## Two ceilings
 
-Generating a token needs every weight read from memory once, with almost no arithmetic per byte. So the speed limit is **760 GB/s divided by the bytes of weights**.
-
-For Qwen3 8B Q4_K_M, 4.68 GiB or 5.02 GB, that is **151 tok/s**.
+Generating a token needs every weight read from memory once, with almost no arithmetic per byte. So the speed limit is **760 GB/s divided by the bytes of weights**. For Qwen3 8B Q4_K_M, 4.68 GiB or 5.02 GB, that is **151 tok/s**.
 
 Reading a prompt is the opposite. All its tokens go through together, so each weight is reused many times and the limit is compute, about 2 operations per parameter per token. For this 8.19B model that is 16.4 GFLOP per token, and at the FP16 tensor rate I assumed in [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal) (about 60 TFLOPS), a ceiling near **3,660 tok/s**.
 
-## The design
+## The sweep
 
 The sweep runs each configuration separately, so one out-of-memory does not abort the rest. Of 15 planned configurations, six produced numbers, eight were skipped because a model file was missing, and one returned nothing because it did not fit. So the findings cover one dense 8B model and one 35B mixture-of-experts model at several CPU/GPU splits. The other two model families are untested.
 
@@ -73,7 +71,7 @@ Using all 16 hardware threads on 8 physical cores cost a quarter of the generati
 | Prompt speed | 4,580 tok/s | 852 tok/s | 5.4× slower |
 | Generation | 119.3 tok/s | 67.5 tok/s | 1.8× slower |
 
-## Where it stands
+## What I learned
 
 The datasheet's predictions against the card so far:
 
@@ -84,4 +82,4 @@ The datasheet's predictions against the card so far:
 | Prompt speed | about 3,660 tok/s | 4,580 tok/s | <span class="pill bad">wrong, ceiling assumption</span> |
 | Sharing | Memory must sum under 10 GB | One LLM stays, the rest left the GPU ([post 3](/blog/benchmarks-rtx-3080/vllm-first)) | <span class="pill good">held</span> |
 
-**Verdict: the card is not the bottleneck for an 8B model.** It generates at 79% of the physical limit and reads prompts at over 4,000 tok/s. A 35B model runs but at 1.8× slower generation and 5.4× slower prompts, so it has to buy something to be worth it. That is [post 7](/blog/benchmarks-rtx-3080/does-bigger-pay-off). First, the question I put off in [post 3](/blog/benchmarks-rtx-3080/vllm-first): how much speed does the engine itself cost?
+**The card is not the bottleneck for an 8B model.** It generates at 79% of the physical limit and reads prompts at over 4,000 tok/s. A 35B model runs but at 1.8× slower generation and 5.4× slower prompts, so it has to buy something to be worth it. That is [post 7](/blog/benchmarks-rtx-3080/does-bigger-pay-off). First, the question I put off in [post 3](/blog/benchmarks-rtx-3080/vllm-first): how much speed does the engine itself cost?

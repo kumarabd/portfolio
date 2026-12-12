@@ -5,9 +5,9 @@ verdict: One execution interface with several light engines, inside a sandbox th
 date: 2026-11-14
 ---
 
-Once the model writes code, that code has to run somewhere. The tempting answer is the machine the agent already lives on, and it is the wrong one: whatever the model writes, or a web page tricks it into writing, would run next to the agent's credentials and database.
+Once the model writes code, that code has to run somewhere. The tempting answer is the machine the agent already lives on, and it is the wrong one: whatever the model writes, or a web page tricks it into writing, would run next to the agent's credentials and database. **Runtime** is what executes a program. **Sandbox** is the wall around it.
 
-**Runtime** is what executes a program. **Sandbox** is the wall around it. I designed three versions of both on one day, and the third is the one I kept.
+I built three versions of the answer in one day. The first was the dangerous one, the second was safe and too heavy, and the third is the one I kept.
 
 <div class="stats">
 <div><b>~3 <small>s</small></b><span>to boot a microVM per session, measured on my server</span></div>
@@ -16,11 +16,19 @@ Once the model writes code, that code has to run somewhere. The tempting answer 
 <div><b>0</b><span>secrets or network connections inside the sandbox</span></div>
 </div>
 
-## The problem
+## The first design: next to everything
 
-Two requirements pull against each other. The code must be isolated: no secrets, no network, only the files it was given. But most agent code is glue and arithmetic, and isolation that takes seconds makes every small step expensive. The question that settled it was not how fast each engine starts, but whether a **pure function** should pay for a kernel.
+The first version let the model's commands run in the worker, as subprocesses, with the worker's entire environment: its credentials, its database pool, its model keys. It was the least code and the worst answer. Anything the model wrote, or a page made it write, ran next to all of it.
 
-## The design
+I did not need a benchmark to reject it. I needed to look at what was in the same process.
+
+## The second design: a microVM per session
+
+The second version put everything the agent runs into a sandbox that boots on demand, with its own mounted folders. It was built and verified. Cold start was about three seconds. Nothing inside could see the worker's secrets or its network.
+
+It was safe, and it was the wrong price for most of the code. A three-second VM for a pure function is a machine heavier than the job.
+
+## The third design: one interface, light engines
 
 <div class="diagram">
 <div class="cap">Code runs in a box with no network and no keys <small>A tool call leaves the box over one socket to the harness, which applies the approval rule and holds the access. The browser lives in a separate box with internet and no data.</small></div>
@@ -52,6 +60,8 @@ One interface, several light engines. A request names the language, the program,
 <div class="legend"><span>Figures from my own spike and server. Cold starts depend on hardware.</span></div>
 </div>
 
+## What I decided
+
 | Decision | Why |
 |---|---|
 | The worker executes no code the model chose | Whatever runs it next to credentials can be steered by a web page |
@@ -74,7 +84,7 @@ One interface, several light engines. A request names the language, the program,
 
 Published start-up figures conflict between vendors and benchmarks, so treat them as ranges ([one comparison](https://upstash.com/blog/ai-agent-sandbox-providers-compared-2026)). The question that mattered to me was not the number. It was whether a pure function should pay for a kernel.
 
-## Where it stands
+## What I learned
 
 | Component | Status | |
 |---|---|---|
@@ -85,4 +95,4 @@ Published start-up figures conflict between vendors and benchmarks, so treat the
 | Runtime and sandbox | Prototype built and tested; code mode off by default; the journeys do not exercise it | <span class="pill warn">new</span> |
 | Type check of a program before it runs | Planned, not in the executor yet | <span class="pill">later</span> |
 
-**Verdict: the shape is right and the evidence is thin.** Keeping the sandbox empty of secrets and network is the part I will not change. The engine choice is a day old, code mode has not been evaluated on real requests, the journeys never run code, and the first design I built was thrown away. Next: how the agent wakes up on its own, and what stops it.
+**The shape is right and the evidence is thin.** Keeping the sandbox empty of secrets and network is the part I will not change. The engine choice is a day old, code mode has not been evaluated on real requests, the journeys never run code, and the first design I built was thrown away. Next: how the agent wakes up on its own, and what stops it.

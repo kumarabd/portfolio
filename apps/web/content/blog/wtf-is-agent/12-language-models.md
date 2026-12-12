@@ -7,11 +7,11 @@ date: 2026-11-16
 
 A large language model is trained on one task: given some text, predict what comes next. Everything else it appears to do emerges from doing that extremely well, on an enormous amount of text.
 
-## The problem
+## The trap of plausible text
 
 The task sounds too simple to produce an assistant. If a model is only ever asked to continue text, it will happily continue a question with more questions. And because it is trained to be plausible rather than correct, it can produce fluent nonsense with the same confidence as a fact.
 
-## The mechanism
+## The machine
 
 | Term | Plain meaning |
 |---|---|

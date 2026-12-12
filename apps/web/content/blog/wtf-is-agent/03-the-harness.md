@@ -14,13 +14,13 @@ The harness is everything between "a message arrives" and "the reply is delivere
 <div><b>1</b><span>unit of delegated work: the task</span></div>
 </div>
 
-## The problem
+## The loop I started with
 
-A loop that lives inside the chat process has three weaknesses. A crash loses the task. One process holds the only copy of the conversation guard. And conversation state serializes through one local file.
+The agent I started from had a good loop and good tools. The problem was where the loop lived: inside the chat process, with conversation state serialized through one local file. Three failures followed from that.
 
-The usual fix is to add helper layers in front of the model: a classifier picks a lane, a router chooses a model, a planner decides the steps. Each one is another place to be wrong, and each one decides worse than the model reading the request.
+A crash lost the task. One process held the only copy of the conversation guard. And every write went through one file, so two things could not safely happen at once. I could have patched around each one. I moved the loop instead.
 
-## The design
+## Moving it out
 
 <div class="diagram">
 <div class="cap">One turn, in time <small>A tool call starts, the process dies, the turn resumes where it was. A new message arrives mid-turn and is folded in at the next safe point.</small></div>
@@ -47,6 +47,10 @@ The usual fix is to add helper layers in front of the model: a classifier picks 
 
 The harness is two layers. A long-lived guard per conversation holds only a pointer to the running turn. A short-lived turn is a durable workflow: it calls the model, runs tools, and records every step, so a crash resumes where it was and finished work is not replayed. A new message is forwarded into the running turn or starts one, with no in-memory lock.
 
+## What I deleted
+
+The bigger change was subtraction. The usual fix for a dumb loop is to add helpers in front of the model: a classifier picks a lane, a router chooses a model, a planner decides the steps. Each one is another place to be wrong, and each one decides worse than the model reading the request. I removed the classifier-driven lanes, the routing, the planner and the session modes.
+
 | Decision | What changed | Why |
 |---|---|---|
 | Keep the loop, move it out of the chat process | The loop became a durable workflow; state moved from one local file to a shared database | One process held the only copy of the conversation guard, and one file serialized every write |
@@ -68,7 +72,7 @@ The harness is two layers. A long-lived guard per conversation holds only a poin
 
 Most comparisons I found are written by the vendors, so I leaned on the design problem and not on their rankings: single-service agents are often fine on a framework's checkpointer, and a durable runtime pays for itself when you need long waits, interruption and recovery across services.
 
-## Where it stands
+## What I learned
 
 | Component | Status | |
 |---|---|---|
@@ -79,4 +83,4 @@ Most comparisons I found are written by the vendors, so I leaned on the design p
 | Router, lanes, planner | Removed. A classifier now only suggests a label the model may ignore | <span class="pill warn">deleted</span> |
 | Hosting a coding agent | Designed and partly built; the platform only translates | <span class="pill warn">new</span> |
 
-**Verdict: the harness got smaller every time I touched it.** Each rewrite moved intelligence out of the harness and into the model, and kept the harness for the things that must be guaranteed: not losing work, not running two turns at once, not spending without limit. The journey suite now exercises the failure path: a flaky tool is retried, and a tool that stays down is disclosed rather than invented. Next: what the model actually reads on each turn.
+**The harness got smaller every time I touched it.** Each rewrite moved intelligence out of the harness and into the model, and kept the harness for the things that must be guaranteed: not losing work, not running two turns at once, not spending without limit. The journey suite now exercises the failure path: a flaky tool is retried, and a tool that stays down is disclosed rather than invented. Next: what the model actually reads on each turn.

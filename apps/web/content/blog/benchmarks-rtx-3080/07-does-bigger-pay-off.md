@@ -16,11 +16,9 @@ date: 2026-11-11
 <div><b>9 / 24</b><span>"start a task now" score that no run ever beat by more than one</span></div>
 </div>
 
-## The problem
+## The suite
 
 An agent makes a judgement on every request: start a task, ask, schedule it, answer, or do it yourself. Get it wrong and a whole run is wasted. The suite's hardest category was "start a task now", and every run landed on 9 of 24. When two very different models hit the same ceiling, the natural reading is a model limit.
-
-## The design
 
 Three setups: the 8B through Ollama in fast and thinking modes, the 35B on Strata, and the 8B again to measure run-to-run noise. Every case runs three times. Triage asks for the first decision only; freeform asks again with the full tool catalog in context; delegate asks for the act, ask, schedule or answer choice.
 
@@ -90,11 +88,11 @@ Both models, both engines, both modes landed on 9 of 24 in 11 of 12 runs. When t
 
 Thinking is cheap for the 8B (about 9× the fast time on triage) and very expensive for the 35B (about 17×). The large freeform gap in fast mode has a cause from [post 6](/blog/benchmarks-rtx-3080/engines-head-to-head): in my run Strata did not reuse the 10k-token catalog between turns, so every case re-read it. That, not generation speed, is why freeform takes 5× longer.
 
-## The correction
+## The turn
 
 The 9 of 24 was not a model limit. The cases in that category that no skill matched could not be passed by any model, and triage was scoring capability and live-data cases it has no tools for. The corrected suite drops unreachable cases and adds a 95% interval over cases; the journey suite checks the calls, the world and the answer, not just the first move. On 27 journeys, the 35B passes 72 of 81 and the 8B 32 of 81. The analysis above is kept as the record of the earlier suite.
 
-## Where it stands
+## What I learned
 
 Every post so far, answered:
 
@@ -127,4 +125,4 @@ Back to the criteria from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-go
 | Decisions I would trust | 61.6 to 62.8% on the old suite, capped by a 9 of 24 ceiling that turned out to be the instrument | <span class="pill warn">not yet</span> |
 | Easy to run | One Ollama deployment, but it ties up the GPU for the one model | <span class="pill good">met</span> |
 
-**Verdict: the hardware is not the blocker, and the earlier model verdict was wrong.** On the corrected journey suite the 35B passes 72 of 81 and the 8B 32 of 81, so quality does pay for the slower model. What the old suite taught is the more durable lesson: when every model hits the same ceiling, check the instrument before swapping the model. Speed never changed the answer. Decision quality per second of agent time did. Next: whether slots and image input can rescue the 35B's fit, and then a faster challenger.
+**The hardware is not the blocker, and the earlier model verdict was wrong.** On the corrected journey suite the 35B passes 72 of 81 and the 8B 32 of 81, so quality does pay for the slower model. What the old suite taught is the more durable lesson: when every model hits the same ceiling, check the instrument before swapping the model. Speed never changed the answer. Decision quality per second of agent time did. Next: whether slots and image input can rescue the 35B's fit, and then a faster challenger.

@@ -5,7 +5,7 @@ verdict: I deleted nearly as much as I kept, and the reasons repeat: the model d
 date: 2026-06-03
 ---
 
-Every post so far described something that exists. This one is about what does not. I found **thirteen things I built and later removed**. The pattern in why is the real design.
+Every post so far described something that exists. This one is about what does not. I went back through the notes and counted **thirteen things I built and later removed**. The pattern in why is the real design.
 
 <div class="stats">
 <div><b>13</b><span>components built, then deleted</span></div>
@@ -14,13 +14,11 @@ Every post so far described something that exists. This one is about what does n
 <div><b>5</b><span>months of building covered by this record</span></div>
 </div>
 
-## The problem
+## Why they were built
 
 Every deleted component was built to help. A classifier to route requests, a planner to break work down, a session mode to set the tone, a whole waking subsystem to handle time, a sandbox type to grant access, a microVM to isolate code. Each looked like a way to make the agent more capable. Each turned out to be a second place for the same decision to be wrong, or a machine heavier than the job.
 
-The pattern in why is the real design.
-
-## The design
+## The record
 
 <div class="diagram">
 <div class="cap">Built, then removed <small>A dot is the day it was removed. A bar is how long it lived, where I know. A dotted line means it was already there. Most deletions are recent.</small></div>
@@ -31,12 +29,12 @@ The pattern in why is the real design.
 | Reason | What went | The lesson |
 |---|---|---|
 | **The model did it better** (3) | Classifier-driven lanes, routing and a planner. A conversational session mode. A category filter on skill search | If the model can read the request, a hand-written helper in front of it only adds a way to be wrong. I delete the helper, not the model |
-| **It duplicated something** (4) | Intentions for waking. Subagents next to tasks. A message `kind` column next to role and speaker. Wake and watch tools in the harness | Two ways to do one thing means one is stale. Find the existing mechanism and use it |
+| **It duplicated something** (4) | Intentions for waking. Subagents next to tasks. A second message-type column next to the existing role field. Wake and watch tools in the harness | Two ways to do one thing means one is stale. Find the existing mechanism and use it |
 | **Wrong layer** (2) | A second door on Pilot for code. Sandbox types chosen at creation | Put a decision where its information lives. Privilege belongs with the credential, not with a kind of box |
 | **Heavier than the job** (1) | A microVM per session | A pure function should not pay for a kernel |
 | **Never earned its keep** (3) | The mining and graph memory pipeline. Persona and trait lenses. A suite for supervisors answering questions | If I cannot show it helps, it goes. That is the whole reason evals exist |
 
-### The rules that were left standing
+## The rules that survived
 
 | Rule | Held in |
 |---|---|

@@ -14,11 +14,9 @@ date: 2026-11-16
 <div><b>~11 <small>GB</small></b><span>of resident services that must be paused to run it</span></div>
 </div>
 
-## The problem
+## The runs
 
 The 35B model is good enough to decide; its problem is fit. It cannot coexist with the rest of the local stack, and at one slot its throughput is flat. If slots could lift throughput without extra memory, or if vision came free, the case for the bigger model would improve.
-
-## The design
 
 Four runs on Strata: one slot as a baseline, then two and four slots with image input enabled, all through the same harness and the same 1k-token prompts. The engine and the model stay fixed, so the only variables are slots and vision.
 
@@ -62,7 +60,7 @@ Running a model this size means making room for it. Benchmark mode pauses seven 
 
 That is [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal)'s criterion in practice: a model that cannot coexist with the rest of the stack is not a candidate for an always-on agent, however fast it is.
 
-## Where it stands
+## What I learned
 
 How the 35B has fared against the criteria from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal):
 
@@ -73,4 +71,4 @@ How the 35B has fared against the criteria from [post 1](/blog/benchmarks-rtx-30
 | Decisions I would trust | 72/81 on the corrected journey suite, above the 8B's 32 ([evals](/blog/wtf-is-agent/knowing-it-works)). Not re-run with slots | <span class="pill good">better</span> |
 | Easy to run | A separate engine and a mode that stops the stack | <span class="pill bad">no</span> |
 
-**Verdict: slots and vision do not rescue the 35B's fit.** They improve throughput by half and add image input at no text cost. It still cannot reuse a prompt and still needs the stack switched off to run. On decisions, the corrected journey suite reverses the earlier result: the 35B passes 72 of 81 and the 8B 32, so the blocker is fit, not quality. The question for the next post is different: is there a model that is fast enough, small enough, and good enough to sit beside everything else?
+**Slots and vision do not rescue the 35B's fit.** They improve throughput by half and add image input at no text cost. It still cannot reuse a prompt and still needs the stack switched off to run. On decisions, the corrected journey suite reverses the earlier result: the 35B passes 72 of 81 and the 8B 32, so the blocker is fit, not quality. The question for the next post is different: is there a model that is fast enough, small enough, and good enough to sit beside everything else?

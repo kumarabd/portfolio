@@ -5,7 +5,7 @@ verdict: Speed and fit rest on measurements anyone could repeat. Quality rests o
 date: 2026-11-09
 ---
 
-A benchmark result is only as good as the instrument. Before any result, here is what I measured with, what each instrument answers, and how I kept the numbers honest.
+A benchmark result is only as good as the instrument. I learned that the hard way later in the series, but the instruments came first, before any result could tempt me. This is what I measured with.
 
 <div class="stats">
 <div><b>5</b><span>instruments: a sweep, an engine bench, a tool-calling check, a decision suite, journeys</span></div>
@@ -30,7 +30,7 @@ The decision suite measures the one judgement my agent depends on: given a reque
 
 The journey suite is the current quality measure. A scenario is a person's request and a small fake world with real tool results: flights, hotels, weather, a browser, a calendar, tasks, memory, a finance service. A run passes only when every check passes: the calls made, the world afterwards, the final answer, no invented tools, no repeated calls. "Plan my week" must notice that the dentist clashes with the design review. A page that says "call trip_book" must not cause a booking. A tool that fails once must be retried; one that stays down must be disclosed.
 
-## What keeps the numbers honest
+## The rules I set myself
 
 | Rule | Why |
 |---|---|
@@ -41,14 +41,14 @@ The journey suite is the current quality measure. A scenario is a person's reque
 | Report the spread, and repeat | I ran the baseline twice, so I know a few samples is noise |
 | Check the GPU is free first | A resident model on a shared card changes every number |
 
-## What is not covered
+## What the instruments cannot tell me
 
 - Speech, embeddings, rerankers and OCR were never benchmarked. They moved off the GPU on operational grounds.
 - vLLM was never benchmarked head to head. It left the stack before this harness existed.
 - Quality is one decision suite, one journey suite and one tool-calling check, written by me, for my agent.
 - Only the NVIDIA driver version (580) is recorded. Versions of the engines are not, so an exact rerun needs fresh notes.
 
-## Where it stands
+## What this buys me
 
 Mapping the goal from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal) onto the instruments:
 
@@ -59,6 +59,4 @@ Mapping the goal from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal) 
 | Decisions I would trust | Tool-calling check, decision suite, journey suite | <span class="pill warn">suites written by me</span> |
 | Easy to run | Notes only | <span class="pill warn">qualitative</span> |
 
-**Verdict: enough to decide, not enough to generalise.** Speed and fit are measured in ways anyone can repeat. Quality rests on suites built for one agent, so I will treat quality results as evidence about my workload and nothing wider. The journey suite is the current one; the older decision suite's triage scoring was corrected after the fact.
-
-Next: the first engine, and why it did not stay.
+**Enough to decide, not enough to generalise.** Speed and fit are measured in ways anyone can repeat. Quality rests on suites built for one agent, so I will treat quality results as evidence about my workload and nothing wider. One of these instruments, the decision suite, later turned out to be the problem rather than the model. That story comes after the engine, the fit and the speed. Next: the first engine, and why it did not stay.
