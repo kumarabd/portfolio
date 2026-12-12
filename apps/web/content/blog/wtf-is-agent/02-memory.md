@@ -14,6 +14,10 @@ An agent that forgets is a chatbot, so memory was the first thing I built. It wa
 <div><b>2</b><span>memory journeys in the suite; the 35B passed all six samples</span></div>
 </div>
 
+## The problem
+
+A memory system has to do three things at once: remember across sessions, cite where a belief came from, and forget a thing together with everything derived from it. Most systems do one or two. A summary without a source cannot be checked; a fact without a history cannot be corrected; a deletion that leaves its conclusions behind is not a deletion.
+
 ## The design
 
 <div class="diagram">
@@ -41,19 +45,6 @@ An agent that forgets is a chatbot, so memory was the first thing I built. It wa
 
 Four operations sit on top of that: **retain** (store a payload, extract facts), **recall** (find what is relevant), **reflect** (answer a question over what is stored) and **mental models** (a written answer about the user that is refreshed and cites its sources).
 
-## The journey
-
-<ol class="timeline">
-<li><b>A mining pipeline.</b> Extract entities and rules from conversations, cluster them into a knowledge graph, consolidate in the background.</li>
-<li><b>Rebuilt on a published design.</b> Retain, recall, reflect and mental models, following the Hindsight paper, running as durable workflows.</li>
-<li><b>The first pipeline is removed.</b> Mining, clustering and consolidation were taken out in full once the rebuild replaced them.</li>
-<li><b>Raw text first.</b> Store every payload as sent, give each fact a source, add a separate layer for conclusions.</li>
-<li><b>One provenance trail.</b> Profiles, relations and observations all cite their sources in one table, and forget walks it.</li>
-<li class="end"><b>Realigned with the paper.</b> Observations are recomputed per entity from all of its facts.</li>
-</ol>
-
-## Decisions that held
-
 | Decision | Why | The lesson behind it |
 |---|---|---|
 | Store the raw text as sent | Without it a belief cannot be traced to anything | Facts stored before this have no source, and there is no backfill because the text was discarded |
@@ -77,7 +68,7 @@ I read the main systems before rebuilding. What each keeps of where a memory cam
 
 This is from my reading of the papers and, for Hindsight, its released code. I first believed that nobody had lineage or deletion. That was **wrong**: Hindsight's code has both for observations. What remains different is breadth, one trail covering profiles, relations and written answers, and history for conclusions.
 
-## Where it stands, and my verdict
+## Where it stands
 
 | Question | Answer | |
 |---|---|---|

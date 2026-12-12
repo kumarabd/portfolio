@@ -1,13 +1,13 @@
 ---
 title: A 'waypoint' that I hit during my journey
 summary: Agents reach the world by carrying keys, with no one place to manage what they connect to. Why I started Waypoint, and the system I want instead.
-verdict: MCP gave agents a standard way to call tools, but every agent still keeps its own list of servers and its own copies of my credentials. Waypoint is one front door I set up for myself, with everything I own behind it: my laptop, my home server, my cloud. Agents only ever see that door, and the keys never leave my machines.
+verdict: One front door I own, in front of every machine I own, with each machine's Pilot holding its keys: the design is settled, Pilot's core is built, and Tower is next.
 date: 2026-12-05
 ---
 
 Say you hire a contractor to work across your house, your office and your cabin. The usual way is to hand them a ring of keys. They keep copies. If they get confused, they open the wrong door, or leave the keys somewhere they shouldn't. A well-run building does it differently: the contractor asks the **front desk**, and each building's own **doorman** opens the door. The contractor never touches a key.
 
-Waypoint is that front desk and those doormen, for agents, and I set it up for my own buildings. Each doorman is a **Pilot**, one per machine: it turns that machine's systems into tools and holds their keys. The front desk, called **Tower**, joins every Pilot behind one door.
+That is the agent problem exactly. Every agent today reaches the world by carrying its own keys, and nothing in one place manages what it connects to. Waypoint is the front desk and the doormen for agents, set up for my own buildings.
 
 <div class="stats">
 <div><b>No keys</b><span>The agent never holds a password, token or API key.</span></div>
@@ -15,19 +15,14 @@ Waypoint is that front desk and those doormen, for agents, and I set it up for m
 <div><b>Any machine</b><span>My laptop, my phone, my home server and my cloud all join the same way.</span></div>
 </div>
 
-## The cast
+## The problem
 
-| In a building | In Waypoint | What it does |
+Two things are broken at once.
+
+| | The problem | What it costs |
 |---|---|---|
-| Contractor | Agent or app | Asks for a job to be done, never holds a key |
-| Front desk | **Tower** | Joins every machine's Pilot behind one door, and passes each request to the right one |
-| Building | Machine I own: my laptop, my home server, my cloud | Where the systems and their data actually live |
-| Doorman | **Pilot** | Lives on one machine, turns its systems into tools, holds their keys |
-| Keys | Credentials: tokens, API keys, sign-ins | Stay with the doorman, sealed |
-| Badge check at the entrance | Router | Checks who you are before you reach the desk |
-| Private road | A private network (VPN) | Only my front desk can drive to my buildings |
-
-## The problem, in two parts
+| **1** | **No one place manages connections.** Each agent keeps its own list of tool servers, and a system on my laptop or home server is not reachable unless I expose it | Every new agent repeats the setup, and nothing shows what is connected to what |
+| **2** | **Agents hold the keys.** Even behind MCP, credentials live in each agent's setup: keys in config files, tokens stored by each client. An agent that misbehaves can read them and reuse them somewhere else | A confused or compromised agent leaks keys into logs, memory or the wrong task |
 
 <div class="diagram">
 <div class="cap">Today: every agent carries its own keyring <small>Each agent wires itself to each system, wherever it lives, and holds a key for every connection (the amber dots). Nothing manages these in one place, and when an agent misbehaves, its keys go with it.</small></div>
@@ -63,12 +58,7 @@ Waypoint is that front desk and those doormen, for agents, and I set it up for m
 </svg>
 </div>
 
-| | The problem | What it costs |
-|---|---|---|
-| **1** | **No one place manages connections.** Each agent keeps its own list of tool servers, and a system on my laptop or home server is not reachable unless I expose it | Every new agent repeats the setup, and nothing shows what is connected to what |
-| **2** | **Agents hold the keys.** Even behind MCP, credentials live in each agent's setup: keys in config files, tokens stored by each client. An agent that misbehaves can read them and reuse them somewhere else | A confused or compromised agent leaks keys into logs, memory or the wrong task |
-
-## My first answer, and where it stopped
+## The first answer, and the wall
 
 I solved the second part once already, with the first version of Pilot: one hub that holds every login, so no agent ever does. It worked, but only inside one room: my computer. The first part, reaching systems wherever they live, it could not do.
 
@@ -100,15 +90,9 @@ I solved the second part once already, with the first version of Pilot: one hub 
 </svg>
 </div>
 
-<ol class="timeline">
-<li><time>Jul 2026</time><b>A hub for tools.</b> Pilot's first version: one hub that holds every login, so no agent ever holds a secret.</li>
-<li><time>Nov 13</time><b>The hub becomes a device.</b> Like a browser for a person: find a capability, use it, let the device hold the sign-in.</li>
-<li><time>Nov 14 – 29</time><b>It gets smaller.</b> A second door for code is removed, and search moves to the harness.</li>
-<li><time>Dec 5</time><b>The wall.</b> My other machines cannot join, because Pilot and every engine assume one computer.</li>
-<li class="end"><time>Dec 5</time><b>Waypoint.</b> Pilot now runs on every machine. A new front desk, Tower, joins them all behind one door.</li>
-</ol>
+The wall was structural: Pilot and every engine assumed one computer. A second machine could not join, and the only thing standing between a bad caller and a key was the fence.
 
-## The vision: one front desk, any number of buildings
+## The design
 
 The contractor only ever talks to the front desk. The desk knows which building has what, and only the desk can drive the private road to my buildings. Inside each one, its own doorman, Pilot, holds its keys.
 
@@ -137,34 +121,15 @@ The contractor only ever talks to the front desk. The desk knows which building 
 </svg>
 </div>
 
-| | The problem | How Waypoint answers it |
+| In a building | In Waypoint | What it does |
 |---|---|---|
-| **1** | No one place manages connections | Tower is the one door, and each machine's Pilot manages its own connections. A system on my laptop or home server joins the same way as one in the cloud |
-| **2** | Agents hold the keys | Keys live with the Pilot of the machine they open, sealed. Agents, apps and even Tower never see one |
-
-## Move a system, keep its name
-
-If the records move from the office to the cabin, the contractor still asks for "the records". Only the front desk's directory changes.
-
-<div class="diagram">
-<div class="cap">A system moves to another machine <small>The maps engine moves from the cloud to a home server. The agent's tool names stay the same; one line in Tower's directory changes.</small></div>
-<svg viewBox="0 0 760 250" role="img" aria-label="The agent sees maps__route, files__search and notes__create. The maps engine moves from the cloud to a home server; Tower's directory line changes from maps to cloud, to maps to home server, and the agent's view stays the same.">
-<path class="de" pathLength="1" style="--d:.25s;--k:#0f766e" d="M210 130 H285"/>
-<path class="de" pathLength="1" style="--d:.6s;--k:#4338ca" d="M475 110 C520 110 520 68 560 68"/>
-<path class="de" pathLength="1" style="--d:.65s;--k:#4338ca" d="M475 150 C520 150 520 188 560 188"/>
-<g class="dn" style="--d:.1s"><rect x="20" y="70" width="190" height="120" rx="14"/><text x="115" y="96" text-anchor="middle">What the agent sees</text><text class="sub" x="115" y="124" text-anchor="middle" style="font-family:var(--font-mono-face),monospace">maps__route</text><text class="sub" x="115" y="146" text-anchor="middle" style="font-family:var(--font-mono-face),monospace">files__search</text><text class="sub" x="115" y="168" text-anchor="middle" style="font-family:var(--font-mono-face),monospace">notes__create</text></g>
-<g class="dn solid" style="--d:.3s;--k:#0f766e"><rect x="285" y="70" width="190" height="120" rx="14"/><text x="380" y="100" text-anchor="middle">Tower</text><text class="sub" x="380" y="120" text-anchor="middle" style="fill:#d8f0ec">directory</text></g>
-<g class="dl" style="--d:.5s"><text class="swap-a" x="380" y="156" text-anchor="middle" style="fill:#fff;font-family:var(--font-mono-face),monospace;font-size:13px">maps → cloud</text><text class="swap-b" x="380" y="156" text-anchor="middle" style="fill:#fff;font-family:var(--font-mono-face),monospace;font-size:13px">maps → home-server</text></g>
-<g class="dn tint" style="--d:.7s;--k:#4338ca"><rect x="560" y="20" width="180" height="96" rx="12"/><text x="650" y="44" text-anchor="middle">Cloud</text></g>
-<g class="dn tint" style="--d:.75s;--k:#4338ca"><rect x="560" y="140" width="180" height="96" rx="12"/><text x="650" y="164" text-anchor="middle">Home server</text></g>
-<rect class="dl" style="--d:.9s;fill:none;stroke:var(--rule);stroke-width:1.5;stroke-dasharray:4 4" x="574" y="182" width="70" height="32" rx="8"/>
-<g class="dn" style="--d:.85s;--k:#4338ca"><rect x="654" y="62" width="74" height="32" rx="8"/><text x="691" y="83" text-anchor="middle" style="font-size:12.5px">files</text></g>
-<g class="dn" style="--d:.85s;--k:#4338ca"><rect x="654" y="182" width="74" height="32" rx="8"/><text x="691" y="203" text-anchor="middle" style="font-size:12.5px">notes</text></g>
-<g class="hop" style="--dy:120px"><g class="dn tint" style="--d:.9s;--k:#a16207"><rect x="574" y="62" width="70" height="32" rx="8"/><text x="609" y="83" text-anchor="middle" style="font-size:12.5px">maps</text></g></g>
-</svg>
-</div>
-
-## The rules that hold it together
+| Contractor | Agent or app | Asks for a job to be done, never holds a key |
+| Front desk | **Tower** | Joins every machine's Pilot behind one door, and passes each request to the right one |
+| Building | Machine I own: my laptop, my home server, my cloud | Where the systems and their data actually live |
+| Doorman | **Pilot** | Lives on one machine, turns its systems into tools, holds their keys |
+| Keys | Credentials: tokens, API keys, sign-ins | Stay with the doorman, sealed |
+| Badge check at the entrance | Router | Checks who you are before you reach the desk |
+| Private road | A private network (VPN) | Only my front desk can drive to my buildings |
 
 | Rule | In a building | In Waypoint |
 |---|---|---|
@@ -173,6 +138,8 @@ If the records move from the office to the cabin, the contractor still asks for 
 | The desk holds no keys | The front desk can ask a doorman, not open a door | Tower routes calls and holds no credentials |
 | A private road | Only my desk can drive to my buildings | A private network (VPN) lets my Tower reach only my machines |
 | Closed is shown, not hidden | "The cabin is closed today", not a quiet substitute | An offline machine leaves the list, and its apps answer "maps is on home-server, which is offline" |
+
+If a system moves from the cloud to a home server, the contractor still asks for "the records". Only the front desk's directory changes; the agent's tool names stay the same. That is the point of putting one desk in front of every building.
 
 ## Where it stands
 

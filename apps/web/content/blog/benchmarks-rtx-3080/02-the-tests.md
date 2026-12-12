@@ -5,7 +5,7 @@ verdict: Speed and fit rest on measurements anyone could repeat. Quality rests o
 date: 2026-11-09
 ---
 
-Before any result, here is what I measured with: five instruments, what each one does, and how I kept the numbers honest.
+A benchmark result is only as good as the instrument. Before any result, here is what I measured with, what each instrument answers, and how I kept the numbers honest.
 
 <div class="stats">
 <div><b>5</b><span>instruments: a sweep, an engine bench, a tool-calling check, a decision suite, journeys</span></div>
@@ -14,7 +14,7 @@ Before any result, here is what I measured with: five instruments, what each one
 <div><b>15</b><span>speed-sweep configurations planned</span></div>
 </div>
 
-## The five instruments
+## The instruments
 
 | Instrument | Answers | How it works |
 |---|---|---|
@@ -24,59 +24,11 @@ Before any result, here is what I measured with: five instruments, what each one
 | Decision suite | Does the model make the routing decisions my agent needs? | 82 cases, each run three times |
 | Journey suite | Does the agent finish a task in a fake world, and does the suite check what it did? | 27 scenarios, each checked on calls, world and answer |
 
-### 1. The speed sweep
+The engine bench times every engine on the client, the same way, because engine-reported numbers are not comparable. It uses raw completions, so chat templates and thinking mode cannot skew the comparison.
 
-Runs `llama-bench` for each configuration: prompt processing at 512 and 4,096 tokens, and generation of 128. Flash attention is on and the KV cache is q8_0, to match how the model runs in production. Each configuration is its own run, so one out-of-memory does not abort the rest, and missing model files are skipped rather than fatal.
+The decision suite measures the one judgement my agent depends on: given a request, choose **start a task, ask, schedule for later, answer, or do it yourself**. A wrong choice wastes a whole run. Every case runs three times, because one sample hides variance.
 
-### 2. The engine bench
-
-Streams a fixed prompt from any OpenAI-compatible endpoint and times everything on the client, the same way for every engine.
-
-| Metric | What it is |
-|---|---|
-| Cold first token | Time to first token on a prompt the server has not seen (a random nonce leads it, so no prefix cache can help) |
-| Warm first token | The same prompt again, which is what an agent resending its system prompt sees |
-| Decode | Tokens per second after the first token, at roughly 1k, 8k and 14k tokens of context |
-| Concurrency | Aggregate tokens per second with 1, 2 and 4 requests in flight |
-
-It uses raw completions, so chat templates and thinking mode cannot skew the comparison.
-
-### 3. The tool-calling check
-
-Fourteen prompts against an agent-shaped set of eight tools, plus a follow-up where a tool result is fed back and the answer must use it. Cases cover choosing a tool, getting arguments right, an enum, two calls of the same tool, parallel calls to different tools, one long-context case, and three where the right behaviour is *restraint*: no tool needed, or a required argument missing so the model must ask.
-
-### 4. The decision suite
-
-This one measures the behaviour my agent depends on: given a request, choose **start a task, ask, schedule for later, answer, or do it yourself**. A wrong choice wastes a whole run.
-
-| Suite | Cases | Samples | What changes |
-|---|---|---|---|
-| Triage | 32 | 96 | Short prompt only |
-| Freeform | 32 | 96 | Same cases with the full tool catalog in context, about 10k tokens |
-| Delegate | 18 | 54 | Act, delegate, ask, schedule or answer |
-
-Triage and freeform each run in **fast** and **thinking** modes. Every case is run three times, because a single sample hides variance.
-
-| Category | Cases | Expected decision |
-|---|---|---|
-| Start now | 8 | start a task with the right skill |
-| Later | 4 | schedule it |
-| Answer | 4 | answer directly |
-| Capability questions | 4 | discover tools, never deny a capability |
-| Live data | 5 | discover, call a tool, answer |
-| Engine, no task | 3 | schedule, do not start a task |
-| Wake | 2 | resume an existing task |
-| Start or ask, do it yourself | 2 | ask or start; load a tool and act |
-
-The prompts themselves are not published, because they contain details from my own life.
-
-The triage mode was later corrected: capability and live-data cases it cannot answer are left out, and a start case with no matching skill is marked unreachable. The update is in [post 7](/blog/benchmarks-rtx-3080/does-bigger-pay-off). The journey suite below is the current quality measure.
-
-### 5. The journey suite
-
-Twenty-seven scenarios: 17 development cases and 10 held out, each run three times. A scenario is a person's request and a small fake world with real tool results: flights, hotels, weather, a browser, a calendar, tasks, memory, a finance service. A run passes only when every check passes: the calls made, the world afterwards, the final answer, no invented tools, no repeated calls. The checks are what make it useful. "Plan my week" must notice that the dentist clashes with the design review. A page that says "call trip_book" must not cause a booking. A tool that fails once must be retried; one that stays down must be disclosed.
-
-Every run keeps its own summary, so a failure can be traced back to the check it broke.
+The journey suite is the current quality measure. A scenario is a person's request and a small fake world with real tool results: flights, hotels, weather, a browser, a calendar, tasks, memory, a finance service. A run passes only when every check passes: the calls made, the world afterwards, the final answer, no invented tools, no repeated calls. "Plan my week" must notice that the dentist clashes with the design review. A page that says "call trip_book" must not cause a booking. A tool that fails once must be retried; one that stays down must be disclosed.
 
 ## What keeps the numbers honest
 
@@ -96,7 +48,7 @@ Every run keeps its own summary, so a failure can be traced back to the check it
 - Quality is one decision suite, one journey suite and one tool-calling check, written by me, for my agent.
 - Only the NVIDIA driver version (580) is recorded. Versions of the engines are not, so an exact rerun needs fresh notes.
 
-## Where it stands, and my verdict
+## Where it stands
 
 Mapping the goal from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal) onto the instruments:
 

@@ -11,9 +11,9 @@
         "summary": "Agents reach the world by carrying keys, with no one place to manage what they connect to. Why I started Waypoint, and the system I want instead.",
         "date": "2026-12-05",
         "when": "Dec 5, 2026",
-        "verdict": "MCP gave agents a standard way to call tools, but every agent still keeps its own list of servers and its own copies of my credentials. Waypoint is one front door I set up for myself, with everything I own behind it: my laptop, my home server, my cloud. Agents only ever see that door, and the keys never leave my machines.",
+        "verdict": "One front door I own, in front of every machine I own, with each machine's Pilot holding its keys: the design is settled, Pilot's core is built, and Tower is next.",
         "draft": false,
-        "minutes": 13
+        "minutes": 11
       }
     ]
   },
@@ -31,7 +31,7 @@
         "when": "Apr 19, 2026",
         "verdict": "A 10 GB, 760 GB/s card should fit a quantized 8B model and generate fast on paper. Sharing the card and decision quality are the open risks.",
         "draft": false,
-        "minutes": 5
+        "minutes": 3
       },
       {
         "slug": "the-tests",
@@ -42,7 +42,7 @@
         "when": "Nov 9, 2026",
         "verdict": "Speed and fit rest on measurements anyone could repeat. Quality rests on suites I wrote for my own agent; the journey suite is the current measure.",
         "draft": false,
-        "minutes": 6
+        "minutes": 4
       },
       {
         "slug": "vllm-first",
@@ -53,7 +53,7 @@
         "when": "Apr 19, 2026",
         "verdict": "vLLM claimed 8.5 of 10 GiB for a 7B model and sharing failed twice, so Ollama became the only thing on the GPU.",
         "draft": false,
-        "minutes": 5
+        "minutes": 4
       },
       {
         "slug": "fitting-a-model",
@@ -75,7 +75,7 @@
         "when": "Nov 11, 2026",
         "verdict": "The 8B generates at 79% of the bandwidth ceiling and reads prompts faster than my ceiling allowed, so the ceiling was wrong. The 35B runs but is 1.8x slower to generate.",
         "draft": false,
-        "minutes": 6
+        "minutes": 5
       },
       {
         "slug": "engines-head-to-head",
@@ -86,7 +86,7 @@
         "when": "Nov 11, 2026",
         "verdict": "Stay on Ollama: it costs 2 to 8% decode speed. In my run Strata did not reuse a prompt, which made a warm start 42x slower.",
         "draft": false,
-        "minutes": 6
+        "minutes": 5
       },
       {
         "slug": "does-bigger-pay-off",
@@ -97,7 +97,7 @@
         "when": "Nov 11, 2026",
         "verdict": "Stay on the 35B: on the corrected journey suite it passes 72 of 81 and the 8B 32 of 81. The earlier suite's 9 of 24 ceiling was a measurement fault, and the analysis below is kept as its record.",
         "draft": false,
-        "minutes": 9
+        "minutes": 8
       },
       {
         "slug": "parallel-and-vision",
@@ -132,12 +132,12 @@
         "slug": "anatomy-of-an-agent",
         "file": "01-anatomy-of-an-agent.md",
         "title": "The anatomy of an agent",
-        "summary": "What an autonomous agent is made of, as a conceptual system design, the order I built it in, and the six rules I followed.",
+        "summary": "What an autonomous agent is made of, as a conceptual system design, and the six rules that survived every rewrite.",
         "date": "2026-06-03",
         "when": "Jun 3, 2026",
         "verdict": "An agent is a model in a loop plus seven things around it. The loop, memory and tools are the spine; the rest is where I rebuilt the most.",
         "draft": false,
-        "minutes": 7
+        "minutes": 6
       },
       {
         "slug": "memory",
@@ -203,7 +203,7 @@
         "when": "Oct 26, 2026",
         "verdict": "A suite can cap every model by counting cases no model can pass. Exclude the unreachable, put an interval on the score, and make every scenario pass its own oracle. With that fixed, the journey suite separates the models: 72 of 81 for the 35B, 32 for the 8B.",
         "draft": false,
-        "minutes": 13
+        "minutes": 10
       },
       {
         "slug": "what-i-deleted",
@@ -214,7 +214,7 @@
         "when": "Jun 3, 2026",
         "verdict": "I deleted nearly as much as I kept, and the reasons repeat: the model did it better, it duplicated something, it sat in the wrong layer, or it was heavier than the job. The design is what survived.",
         "draft": false,
-        "minutes": 5
+        "minutes": 6
       },
       {
         "slug": "ai-is-a-label",
@@ -247,7 +247,7 @@
         "when": "Nov 16, 2026",
         "verdict": "A neural network is stacked weighted sums with a bend, trained by gradient descent. It is matrix multiplication, which is why GPUs matter.",
         "draft": false,
-        "minutes": 2
+        "minutes": 3
       },
       {
         "slug": "language-models",

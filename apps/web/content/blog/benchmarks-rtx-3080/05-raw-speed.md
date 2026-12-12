@@ -14,38 +14,21 @@ With the model chosen, I wanted to know how close the card gets to what the data
 <div><b>67 <small>tok/s</small></b><span>a 35B mixture-of-experts model with experts partly on CPU</span></div>
 </div>
 
-| Measured on the 8B and the 35B | Result | Ceiling or comparison | |
-|---|---|---|---|
-| 8B generation | 119.3 tok/s | 151 tok/s ceiling | <span class="pill good">79%</span> |
-| 8B prompt processing | 4,580 tok/s | about 3,660 tok/s ceiling | <span class="pill bad">ceiling was wrong</span> |
-| 35B generation, best split | 67.5 tok/s | 8B does 119.3 | <span class="pill warn">1.8× slower</span> |
-| 35B prompt processing | 852 tok/s | 8B does 4,580 | <span class="pill warn">5.4× slower</span> |
-| CPU threads on the 35B | 6 to 8 is best | 16 threads costs 26% | <span class="pill bad">more is worse</span> |
+## The problem
 
+Generating a token needs every weight read from memory once, with almost no arithmetic per byte. So the speed limit is **760 GB/s divided by the bytes of weights**.
 
-## The physics: two ceilings
+For Qwen3 8B Q4_K_M, 4.68 GiB or 5.02 GB, that is **151 tok/s**.
 
-Generating a token needs every weight read from memory once, with almost no arithmetic per byte. So the speed limit is bandwidth over weight bytes:
+Reading a prompt is the opposite. All its tokens go through together, so each weight is reused many times and the limit is compute, about 2 operations per parameter per token. For this 8.19B model that is 16.4 GFLOP per token, and at the FP16 tensor rate I assumed in [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal) (about 60 TFLOPS), a ceiling near **3,660 tok/s**.
 
-```text
-generation tok/s  ≤  760 GB/s ÷ bytes of weights
-```
+## The design
 
-For Qwen3 8B Q4_K_M, 4.68 GiB or 5.02 GB, that is **151 tok/s**. Reading a prompt is the opposite: all its tokens go through together, so each weight is reused many times and the limit is compute, about 2 operations per parameter per token. For this 8.19B model that is 16.4 GFLOP per token, and at the FP16 tensor rate I assumed in [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal) (about 60 TFLOPS), a ceiling near **3,660 tok/s**.
+The sweep runs each configuration separately, so one out-of-memory does not abort the rest. Of 15 planned configurations, six produced numbers, eight were skipped because a model file was missing, and one returned nothing because it did not fit. So the findings cover one dense 8B model and one 35B mixture-of-experts model at several CPU/GPU splits. The other two model families are untested.
 
-## What was actually run
+## What the sweep found
 
-<div class="chart">
-<div class="cap">Planned configurations <small>15 planned runs</small></div>
-<div class="row"><span class="k">Produced numbers</span><span class="bar a3"><i style="--w:40%"></i></span><span class="v">6</span></div>
-<div class="row"><span class="k">Skipped: model file missing</span><span class="bar a4"><i style="--w:53%"></i></span><span class="v">8</span></div>
-<div class="row"><span class="k">Ran, returned nothing</span><span class="bar a5"><i style="--w:7%"></i></span><span class="v">1</span></div>
-<div class="legend"><span>Skipped: both Qwen3-30B-A3B and gpt-oss-20b. The empty one was the 35B model with only 24 layers of experts on CPU, which did not fit</span></div>
-</div>
-
-So the findings cover one dense 8B model and one 35B mixture-of-experts model at several CPU/GPU splits. The other two model families are untested.
-
-## Result 1: the dense 8B model
+### The dense 8B model
 
 | Qwen3 8B Q4_K_M, all layers on GPU | Speed | Ceiling | |
 |---|---|---|---|
@@ -59,11 +42,11 @@ So the findings cover one dense 8B model and one 35B mixture-of-experts model at
 <div class="row"><span class="k">Measured, empty context</span><span class="bar a3"><i style="--w:79%"></i><u style="--at:100%"></u></span><span class="v">119.3 · 79%</span></div>
 </div>
 
-Generation behaves: 79% of the ceiling is a healthy result. **The prompt ceiling does not.** 4,580 tok/s × 16.4 GFLOP is about 75 TFLOPS of useful work, 25% above the figure I assumed. The likely explanation is that llama.cpp's 4-bit kernels use the tensor cores' integer path, which has a higher peak than FP16. I have not confirmed that with a profiler, but the lesson stands: **a ceiling is only as good as the assumption under it.**
+Generation behaves: 79% of the ceiling is a healthy result. **The prompt ceiling does not.** 4,580 tok/s × 16.4 GFLOP is about 75 TFLOPS of useful work, 25% above the figure I assumed. The likely explanation is that the 4-bit kernels use the tensor cores' integer path, which has a higher peak than FP16. I have not confirmed that with a profiler, but the lesson stands: **a ceiling is only as good as the assumption under it.**
 
-## Result 2: a 35B model on a 10 GB card
+### The 35B on a 10 GB card
 
-Qwen3.6 35B-A3B is a mixture-of-experts model: 34.7B parameters in a 20.6 GiB file, but only about 3B active per token. `-ncmoe N` keeps the experts of the first N layers on the CPU so the rest fits. The more experts on the CPU, the slower:
+Qwen3.6 35B-A3B is a mixture-of-experts model: 34.7B parameters in a 20.6 GiB file, but only about 3B active per token. Keeping the experts of the first layers on the CPU lets the rest fit. The more experts on the CPU, the slower:
 
 | Experts on CPU (layers) | Prompt 512 | Prompt 4096 | Generation | vs best |
 |---|---|---|---|---|
@@ -84,24 +67,13 @@ Qwen3.6 35B-A3B is a mixture-of-experts model: 34.7B parameters in a 20.6 GiB fi
 
 Using all 16 hardware threads on 8 physical cores cost a quarter of the generation speed. Generation that runs on the CPU is limited by memory traffic, and extra threads contend for it. I did not record system RAM bandwidth, so I cannot draw that ceiling yet.
 
-### Dense 8B against the 35B model
-
 | | Qwen3 8B, all GPU | 35B-A3B, best split | Ratio |
 |---|---|---|---|
 | File size | 4.68 GiB | 20.60 GiB | 4.4× |
 | Prompt speed | 4,580 tok/s | 852 tok/s | 5.4× slower |
 | Generation | 119.3 tok/s | 67.5 tok/s | 1.8× slower |
 
-## Gotchas
-
-| Gotcha | Effect |
-|---|---|
-| Only 2 repetitions per config | Dense results are tight (±0.05), but MoE prompt speed varied by up to ±28 tok/s. Treat small gaps there as noise |
-| Thread count | Using every hardware thread was 26% slower than 6 to 8 |
-| One out-of-memory per run | Configurations are separate runs so one failure does not hide the rest |
-| Two model families skipped | Nothing was measured for Qwen3-30B-A3B or gpt-oss-20b |
-
-## Where it stands, and my verdict
+## Where it stands
 
 The datasheet's predictions against the card so far:
 

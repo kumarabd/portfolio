@@ -14,21 +14,23 @@ date: 2026-11-11
 <div><b>42×</b><span>slower warm first token on Strata, which did not reuse a prompt in my run</span></div>
 </div>
 
+## The problem
+
+An engine can cost speed in three places: decoding, the first token, and what happens when requests overlap. Decode is the easy one to measure. The first token depends on prompt reuse: an agent resends a long system prompt every turn, so reusing a cached prompt is the difference between a fast loop and a slow one. Concurrency is where batching can pay, because one pass over the weights can serve several streams.
+
+## The design
+
+The same model, prompts and client in front of Ollama and the llama.cpp server. Later, Strata, a different engine, ran the 35B mixture-of-experts model through the same harness. The model differs from the other runs, so compare engine behaviour, not absolute speed.
+
 | Engine | Decode at 1k | Warm first token, 14k | 4 requests at once | |
 |---|---|---|---|---|
 | Ollama, 8B | 101 tok/s | 0.20 s | 77 tok/s aggregate | <span class="pill good">keep</span> |
 | llama.cpp server, 8B | 109 tok/s | 0.16 s | 226 tok/s with 4 slots | <span class="pill good">if agents run in parallel</span> |
 | Strata, 35B | 54 tok/s | 8.27 s | 47 tok/s, flat | <span class="pill bad">no prompt reuse in this run</span> |
 
+## What the comparison found
 
-<ol class="timeline">
-<li><b>Ollama against llama.cpp</b> on Qwen3 8B, then llama.cpp with 4 parallel slots.</li>
-<li class="end"><b>A third engine, Strata</b>, running the 35B mixture-of-experts model, through the same harness.</li>
-</ol>
-
-## Ollama against llama.cpp
-
-Same model, same prompts, same client:
+### Ollama against llama.cpp
 
 | Context | Prompt tokens | Decode: Ollama | Decode: llama.cpp | Cold first token: Ollama | Cold first token: llama.cpp |
 |---|---|---|---|---|---|
@@ -36,7 +38,7 @@ Same model, same prompts, same client:
 | 8k | 6,138 | 89.0 tok/s | 93.0 tok/s <span class="pill good">+4.5%</span> | 1.879 s | 1.854 s |
 | 14k | about 10,460 | 80.2 tok/s | 82.0 tok/s <span class="pill good">+2.1%</span> | 3.430 s | 3.253 s |
 
-A warm first token (the same prompt again, which is what an agent resending its system prompt sees) is 0.16 to 0.20 s on both. Against the 151 tok/s ceiling from [post 5](/blog/benchmarks-rtx-3080/raw-speed):
+A warm first token, the same prompt again, is 0.16 to 0.20 s on both. Against the 151 tok/s ceiling from [post 5](/blog/benchmarks-rtx-3080/raw-speed):
 
 <div class="chart">
 <div class="cap">Decode speed against the bandwidth ceiling <small>Qwen3 8B Q4_K_M; the line is 151 tok/s</small></div>
@@ -50,7 +52,7 @@ A warm first token (the same prompt again, which is what an agent resending its 
 
 Speed falls as context grows because every generated token must also read the whole KV cache, so the bytes per token rise even though the weights do not. The gap between engines shrinks for the same reason: at long context the KV reads dominate and the engine matters less.
 
-## Concurrency is where the gap opens
+### Concurrency is where the gap opens
 
 <div class="chart">
 <div class="cap">Aggregate tokens per second with N requests in flight <small>1k-token prompts</small></div>
@@ -60,11 +62,9 @@ Speed falls as context grows because every generated token must also read the wh
 <div class="legend"><span>Bars show the 4-in-flight case. Axis 0 to 230 tok/s</span></div>
 </div>
 
-With one slot per model, extra requests queue and aggregate speed stays flat near 80 tok/s. With four slots, 4 requests in flight deliver **226 tok/s, 2.5 times a single stream**, while each request slows from 89 to about 57 tok/s. One pass over the weights can serve several streams, so batching buys throughput at the cost of per-request speed. The 4-slot run covered only the 1k context point.
+With one slot per model, extra requests queue and aggregate speed stays flat near 80 tok/s. With four slots, four requests in flight deliver **226 tok/s, 2.5 times a single stream**, while each request slows from 89 to about 57 tok/s. One pass over the weights can serve several streams, so batching buys throughput at the cost of per-request speed. The 4-slot run covered only the 1k context point.
 
-## A third engine: Strata
-
-In a later run I ran Strata, a CUDA inference engine, on the 35B model through the same harness. The model differs from the other runs, so compare engine behaviour and not absolute speed.
+### A third engine: Strata
 
 | | Ollama, 8B | llama.cpp, 35B best split | Strata, 35B |
 |---|---|---|---|
@@ -74,27 +74,9 @@ In a later run I ran Strata, a CUDA inference engine, on the 35B model through t
 | Warm first token, 14k | 0.20 s | not measured | 8.27 s |
 | Aggregate, 4 in flight | 77 tok/s | not measured | 47 tok/s, flat |
 
-<div class="chart">
-<div class="cap">Seconds to the first token on a prompt it has seen before <small>Warm start: what an agent loop sees when it resends the same system prompt</small></div>
-<div class="row"><span class="k">8B on Ollama, 1k</span><span class="bar a2"><i style="--w:1.9%"></i></span><span class="v">0.16</span></div>
-<div class="row"><span class="k">35B on Strata, 1k</span><span class="bar a4"><i style="--w:9.1%"></i></span><span class="v">0.75</span></div>
-<div class="row"><span class="k">8B on Ollama, 14k</span><span class="bar a2"><i style="--w:2.4%"></i></span><span class="v">0.20</span></div>
-<div class="row"><span class="k">35B on Strata, 14k</span><span class="bar a4"><i style="--w:100%"></i></span><span class="v">8.27</span></div>
-<div class="legend"><span>Axis 0 to 8.3 s</span></div>
-</div>
+On Strata a warm first token costs the same as a cold one at every length: 4.58 s against 4.58 s at 8k, and 0.75 s against 0.75 s at 1k. In this run it did not reuse a cached prompt, while Ollama does. I ran only the 35B pack, so I cannot say whether that is the engine, the pack or a setting. For an agent that resends a 10k-token catalog every turn, that is a **42× difference** at 14k. Strata does process long prompts about 1.5 times faster than llama.cpp's best split (about 1,300 against 840 tok/s) and generates about 20% slower, with a different quantization, so treat that as rough.
 
-On Strata a warm first token costs the same as a cold one at every length (4.58 s against 4.58 s at 8k). In this run it did not reuse a cached prompt, while Ollama does. I ran only the 35B pack, so I cannot say whether that is the engine, the pack or a setting, and I have not checked. For an agent that resends a 10k-token catalog every turn, that is a **42× difference** at 14k. Strata does process long prompts about 1.5 times faster than llama.cpp's best split (about 1,300 against 840 tok/s) and generates about 20% slower, with a different quantization, so treat that as rough.
-
-### Gotchas
-
-| Gotcha | Effect |
-|---|---|
-| The GPU is shared | Run `ollama ps` first and make sure it is empty, and stop the benchmark container afterwards |
-| Strata plans from the whole machine's RAM | Without a memory limit, that is a real risk on a shared machine |
-| First start downloads the model | A 40 GiB download and a long first boot |
-| Model differs between engines | Strata ran the 35B model, the others the 8B |
-
-## Where it stands, and my verdict
+## Where it stands
 
 | Question | Answer | |
 |---|---|---|

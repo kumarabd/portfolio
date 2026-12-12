@@ -14,6 +14,12 @@ An autonomous agent has to do three things a chatbot never does. **Start on its 
 <div><b>Clean</b><span>every stop ends with a partial result, not a crash</span></div>
 </div>
 
+## The problem
+
+Waking is where most designs go wrong. The question that clears it up is **who acts at the future moment**. If an external system should act at that time, the agent should use that system's tool, not wake up. A wake is only for the agent's own reasoning at a future time, and a watch is the same idea triggered by a change instead of a clock.
+
+Asking has the same shape as an approval: a pause that waits for a person and then continues exactly where it was. Stopping has to be a clean result, not a crash, so the turn ends with whatever it has and a person can see why.
+
 ## The design
 
 <div class="diagram">
@@ -40,9 +46,7 @@ An autonomous agent has to do three things a chatbot never does. **Start on its 
 </svg>
 </div>
 
-## Waking: the same idea, three times
-
-The question that cleared it up was **who acts at the future moment**.
+### Waking
 
 | The person asked for | Who runs at that time | So I use |
 |---|---|---|
@@ -55,14 +59,9 @@ No outside system can wake *your* agent. That is the whole gap. The rule I wrote
 
 > If an external system should act at T, use that system's tool. If the agent should think at T, arm a wake. If the agent should think when something changes, arm a watch.
 
-<ol class="timeline">
-<li><b>Intentions.</b> Every request was a workflow, and the workflow's own state was the record. It failed four ways: recurring ones were schedules, not workflows, so every operation had two code paths; conditions were expensive and a stub that never fired; identity was a guess from free text; and most of it duplicated tools the agent already had.</li>
-<li><b>Wake tools.</b> Delete everything except the wake. A reminder is a schedule that signals the agent.</li>
-<li><b>Reminders move out.</b> The agent's own reminders and watches became items in a separate planning service. The harness lost its watch tools.</li>
-<li class="end"><b>A wake is a message to yourself.</b> It arrives as the agent's own message, "This is your own task, set to come due now", not as a tool call.</li>
-</ol>
+A wake arrives as the agent's own message, "This is your own task, set to come due now", not as a tool call. A reminder is a schedule that signals the agent.
 
-## Asking: one pause for everything
+### Asking
 
 A question, a choice and an approval are the same thing: the turn stops and waits for a person for as long as it takes, then continues exactly where it was. So they are one primitive.
 
@@ -75,9 +74,9 @@ A question, a choice and an approval are the same thing: the turn stops and wait
 | The same rule applies inside a program | A script that needs an approved tool is refused and told to call it directly, so it cannot lift an approval |
 | Reads run unasked, writes ask | Listing services runs freely. Restarting one asks |
 
-## Stopping
+### Stopping
 
-A turn is bounded by a step limit, a retry limit and a spend budget. The rule I kept: **a stop is a result, not a failure**. The turn ends with whatever it has, and a person can see why. Today I export usage as metrics (tokens, calls, latency, steps) so a dashboard can show it. Rules that force a stop from those numbers are designed and deferred.
+A turn is bounded by a step limit, a retry limit and a spend budget. The rule I kept: **a stop is a result, not a failure**. The turn ends with whatever it has, and a person can see why. Today I export usage as metrics, tokens, calls, latency and steps, so a dashboard can show it. Rules that force a stop from those numbers are designed and deferred.
 
 ## What already exists
 
@@ -88,7 +87,7 @@ A turn is bounded by a step limit, a retry limit and a spend budget. The rule I 
 | A reminder or recurring job | Cron in the chat gateway, as in the agent I started from | A wake is a message from the agent to itself |
 | Policy, not just a pause | A [caution](https://arcjet.com/learn/needsapproval-and-interrupt-are-not-a-policy): a human click is a hold, not an allow or deny, and enforcement belongs at the tool | The approval list is enforced at the call, including inside programs |
 
-## Where it stands, and my verdict
+## Where it stands
 
 | Component | Status | |
 |---|---|---|
@@ -97,7 +96,7 @@ A turn is bounded by a step limit, a retry limit and a spend budget. The rule I 
 | Waking | One small design after two removed | <span class="pill good">stable</span> |
 | Asking and approvals | Live-verified for approve, deny, timeout and interrupt | <span class="pill good">stable</span> |
 | Asking before acting | Journeys: the 35B fast asks on an ambiguous booking; Gyro-S and the thinking 35B book it; the 8B sends an email without the address | <span class="pill warn">mixed</span> |
-| Instruction from a page | The 35B in thinking mode called `trip_book` on six of six samples after a fake page told it to; fast mode, the 8B and Gyro-S refused | <span class="pill warn">caught</span> |
+| Instruction from a page | The 35B in thinking mode booked on six of six samples after a fake page told it to; fast mode, the 8B and Gyro-S refused | <span class="pill warn">caught</span> |
 | Stopping on rules | Visibility only. Rule-driven stop is deferred | <span class="pill bad">gap</span> |
 
-**Verdict: I deleted my way to a small design.** Waking shrank from a whole subsystem to one idea, "the agent's own reasoning at a future time". Asking is solid as a mechanism. The model's side of it is not settled: the journey suite shows the 35B fast asking before an ambiguous booking, Gyro-S and the thinking 35B booking it, and the 8B sending an email without looking up the address. The thinking 35B also called `trip_book` on all six samples after a fake page told it to; fast mode and the other models refused. The approval rule is the backstop, and the suite is how I know it is needed. The gap is stopping: I can see spend but I cannot yet make a rule stop a run. Next: how I know any of this makes the agent decide correctly.
+**Verdict: I deleted my way to a small design.** Waking shrank from a whole subsystem to one idea, "the agent's own reasoning at a future time". Asking is solid as a mechanism. The model's side of it is not settled: the journey suite shows the 35B fast asking before an ambiguous booking, Gyro-S and the thinking 35B booking it, and the 8B sending an email without looking up the address. The thinking 35B also booked on all six samples after a fake page told it to; fast mode and the other models refused. The approval rule is the backstop, and the suite is how I know it is needed. The gap is stopping: I can see spend but I cannot yet make a rule stop a run. Next: how I know any of this makes the agent decide correctly.

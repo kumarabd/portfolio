@@ -14,6 +14,12 @@ The harness is everything between "a message arrives" and "the reply is delivere
 <div><b>1</b><span>unit of delegated work: the task</span></div>
 </div>
 
+## The problem
+
+A loop that lives inside the chat process has three weaknesses. A crash loses the task. One process holds the only copy of the conversation guard. And conversation state serializes through one local file.
+
+The usual fix is to add helper layers in front of the model: a classifier picks a lane, a router chooses a model, a planner decides the steps. Each one is another place to be wrong, and each one decides worse than the model reading the request.
+
 ## The design
 
 <div class="diagram">
@@ -39,18 +45,7 @@ The harness is everything between "a message arrives" and "the reply is delivere
 </svg>
 </div>
 
-## The journey
-
-<ol class="timeline">
-<li><b>Extend, don't replace.</b> Keep an existing agent's loop and tools; fix where it runs. Its loop ran inside the chat process and kept state in one local file.</li>
-<li><b>Leverage, don't rebuild.</b> Stop writing file and web tools. Delegate coding to coding agents and orchestrate them.</li>
-<li><b>Delete the helpers.</b> Classifier-driven lanes, routing and a planner were removed. The model decides how to handle a request.</li>
-<li><b>Delete the modes.</b> A conversational skill and session-mode idea was removed outright.</li>
-<li><b>One kind of delegated work.</b> Tasks replaced subagents.</li>
-<li class="end"><b>An agent chooses its harness.</b> The platform can host a coding agent for an agent and translate its events, instead of copying it.</li>
-</ol>
-
-## Decisions that held
+The harness is two layers. A long-lived guard per conversation holds only a pointer to the running turn. A short-lived turn is a durable workflow: it calls the model, runs tools, and records every step, so a crash resumes where it was and finished work is not replayed. A new message is forwarded into the running turn or starts one, with no in-memory lock.
 
 | Decision | What changed | Why |
 |---|---|---|
@@ -73,7 +68,7 @@ The harness is everything between "a message arrives" and "the reply is delivere
 
 Most comparisons I found are written by the vendors, so I leaned on the design problem and not on their rankings: single-service agents are often fine on a framework's checkpointer, and a durable runtime pays for itself when you need long waits, interruption and recovery across services.
 
-## Where it stands, and my verdict
+## Where it stands
 
 | Component | Status | |
 |---|---|---|

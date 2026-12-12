@@ -1,11 +1,13 @@
 ---
 title: The anatomy of an agent
-summary: What an autonomous agent is made of, as a conceptual system design, the order I built it in, and the six rules I followed.
+summary: What an autonomous agent is made of, as a conceptual system design, and the six rules that survived every rewrite.
 verdict: An agent is a model in a loop plus seven things around it. The loop, memory and tools are the spine; the rest is where I rebuilt the most.
 date: 2026-06-03
 ---
 
-I set out to build a **multi-agent system that runs on its own**. This series takes it apart one component at a time, in the order I built them, with what I tried, what I deleted and what already exists. This post is the map.
+A language model only produces text. An agent is that model in a loop where it can also act: it decides the next step, calls a tool, folds the result back in, and stops when the job is done. Everything else in this series is what it takes to make that loop **remember, reach the world, survive failure, run safely, act unprompted and be trusted**.
+
+This series takes a multi-agent system I built apart one component at a time: what I tried, what I deleted, and what already exists. This post is the map.
 
 <div class="stats">
 <div><b>9</b><span>components around one model</span></div>
@@ -14,21 +16,19 @@ I set out to build a **multi-agent system that runs on its own**. This series ta
 <div><b>Memory</b><span>the component I started with</span></div>
 </div>
 
-## What an agent is
+## The problem
 
-A language model only produces text. An agent is that model in a loop where it can also act:
+A model in a loop can act, but on its own it cannot do any of the things that make acting useful: it forgets between sessions, it can only talk, a crash loses the task, the prompt overflows, one bad program owns the machine, and nothing checks whether its decisions are right.
 
-```python
-messages = [user_request]
-while True:
-    reply = model(messages, tools)          # decide the next step
-    if not reply.tool_calls:                # no tool asked for: done
-        return reply.text
-    for call in reply.tool_calls:           # the harness does the work
-        messages.append(run(call))          # the result goes back in
-```
-
-Everything else in this series is what it takes to make that loop **remember, reach the world, survive failure, run safely, act unprompted and be trusted**. The picture below is the design as a concept. The posts that follow go into how each piece is actually built.
+| Need | Without it | Component |
+|---|---|---|
+| Remember across sessions | It forgets me every morning | Memory |
+| Reach the world | It can only talk | Tools |
+| Survive failure and interruption | A crash loses the task | Harness |
+| Know what to read and how to work | The prompt overflows, or it improvises every time | Context and skills |
+| Run code without trusting it | One bad program owns the machine | Runtime and sandbox |
+| Act without being asked, and stay in bounds | It only reacts, or runs away | Triggers and governance |
+| Be trusted | No way to check it | Evals |
 
 ## The design
 
@@ -62,31 +62,7 @@ Everything else in this series is what it takes to make that loop **remember, re
 </svg>
 </div>
 
-## What each component answers
-
-| Need | Without it | Component | Post |
-|---|---|---|---|
-| Remember across sessions | It forgets me every morning | Memory | [02](/blog/wtf-is-agent/memory) |
-| Reach the world | It can only talk | Tools | [Pilot](/blog/project-waypoint/a-waypoint-i-hit-during-my-journey) |
-| Survive failure and interruption | A crash loses the task | Harness | [03](/blog/wtf-is-agent/the-harness) |
-| Know what to read and how to work | The prompt overflows, or it improvises every time | Context and skills | [04](/blog/wtf-is-agent/context-and-skills) |
-| Run code without trusting it | One bad program owns the machine | Runtime and sandbox | [05](/blog/wtf-is-agent/runtime-and-sandbox) |
-| Act without being asked, and stay in bounds | It only reacts, or runs away | Triggers and governance | [06](/blog/wtf-is-agent/autonomy-and-governance) |
-| Be trusted | No way to check it | Evals | [07](/blog/wtf-is-agent/knowing-it-works) |
-
-## The order I built it in
-
-<ol class="timeline">
-<li><b>Memory.</b> Started here, because an agent that forgets is a chatbot.</li>
-<li><b>Tools.</b> One hub for tools, skills and logins, so no agent holds a credential.</li>
-<li><b>Harness.</b> A durable control loop around the model, extended from an existing open-source agent.</li>
-<li><b>Context, skills, triggers.</b> What the model reads, procedures it follows, and how it comes back unprompted.</li>
-<li><b>Evals.</b> A suite that checks the one decision everything depends on.</li>
-<li><b>Runtime and sandbox.</b> The isolation I had just built was replaced by something lighter, the same day.</li>
-<li class="end"><b>Journeys.</b> The 9/24 ceiling was the instrument, not the model. A fake world now checks what the agent does, not just its first decision.</li>
-</ol>
-
-## Six rules I kept
+Six rules survived every rewrite:
 
 | Rule | What it means | Where it shows |
 |---|---|---|
@@ -109,7 +85,7 @@ I surveyed each area before building. Each post gives the detail; this is the ma
 | Runtime and sandbox | Containers, microVMs, user-space kernels, WebAssembly | One execution interface, after two rewrites |
 | Coding work | Claude Code, Codex and other coding agents | Hosted, not rebuilt |
 
-## Where it stands, and my verdict
+## Where it stands
 
 | Component | Status | |
 |---|---|---|

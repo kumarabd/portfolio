@@ -14,15 +14,19 @@ Every post so far described something that exists. This one is about what does n
 <div><b>5</b><span>months of building covered by this record</span></div>
 </div>
 
-## The record
+## The problem
+
+Every deleted component was built to help. A classifier to route requests, a planner to break work down, a session mode to set the tone, a whole waking subsystem to handle time, a sandbox type to grant access, a microVM to isolate code. Each looked like a way to make the agent more capable. Each turned out to be a second place for the same decision to be wrong, or a machine heavier than the job.
+
+The pattern in why is the real design.
+
+## The design
 
 <div class="diagram">
 <div class="cap">Built, then removed <small>A dot is the day it was removed. A bar is how long it lived, where I know. A dotted line means it was already there. Most deletions are recent.</small></div>
 <svg viewBox="0 0 760 351" role="img" aria-label="Thirteen things I built and then removed between June and November, most of them in the last two months and five on the day they were built."><path d="M270 24 V343" style="stroke:var(--rule);stroke-width:1;fill:none"/><text class="sub" x="274" y="20">Jun</text><path d="M354 24 V343" style="stroke:var(--rule);stroke-width:1;fill:none"/><text class="sub" x="358" y="20">Jul</text><path d="M441 24 V343" style="stroke:var(--rule);stroke-width:1;fill:none"/><text class="sub" x="445" y="20">Aug</text><path d="M527 24 V343" style="stroke:var(--rule);stroke-width:1;fill:none"/><text class="sub" x="531" y="20">Sep</text><path d="M611 24 V343" style="stroke:var(--rule);stroke-width:1;fill:none"/><text class="sub" x="615" y="20">Oct</text><path d="M698 24 V343" style="stroke:var(--rule);stroke-width:1;fill:none"/><text class="sub" x="702" y="20">Nov</text><text class="sub dl" style="--d:0.20s" x="256" y="48" text-anchor="end">Mining and graph pipeline</text><g class="dn" style="--d:0.30s;--k:#6b6677"><rect x="276" y="39" width="285" height="10" rx="5" style="fill:#6b6677;stroke:none"/></g><g class="dn" style="--d:0.30s;--k:#6b6677"><circle cx="561" cy="44" r="6" style="fill:#6b6677;stroke:none"/></g><text class="sub dl" style="--d:0.25s" x="256" y="71" text-anchor="end">Classifier lanes, routing, planner</text><g class="dn" style="--d:0.37s;--k:#4338ca"><rect x="477" y="62" width="73" height="10" rx="5" style="fill:#4338ca;stroke:none"/></g><g class="dn" style="--d:0.37s;--k:#4338ca"><circle cx="550" cy="67" r="6" style="fill:#4338ca;stroke:none"/></g><text class="sub dl" style="--d:0.30s" x="256" y="94" text-anchor="end">Conversational session mode</text><g class="dn" style="--d:0.44s;--k:#4338ca"><rect x="586" y="85" width="22" height="10" rx="5" style="fill:#4338ca;stroke:none"/></g><g class="dn" style="--d:0.44s;--k:#4338ca"><circle cx="609" cy="90" r="6" style="fill:#4338ca;stroke:none"/></g><text class="sub dl" style="--d:0.35s" x="256" y="117" text-anchor="end">Intentions (waking)</text><path class="de dash dl" style="--d:0.51s;--k:#a16207" d="M270 113 H625" stroke-opacity=".35"/><g class="dn" style="--d:0.51s;--k:#a16207"><circle cx="631" cy="113" r="6" style="fill:#a16207;stroke:none"/></g><text class="sub dl" style="--d:0.40s" x="256" y="140" text-anchor="end">Skill category filter</text><g class="dn" style="--d:0.58s;--k:#4338ca"><circle cx="650" cy="136" r="6" style="fill:#4338ca;stroke:none"/></g><text class="sub dl" style="--d:0.45s" x="256" y="163" text-anchor="end">Message kind column</text><path class="de dash dl" style="--d:0.65s;--k:#a16207" d="M270 159 H661" stroke-opacity=".35"/><g class="dn" style="--d:0.65s;--k:#a16207"><circle cx="667" cy="159" r="6" style="fill:#a16207;stroke:none"/></g><text class="sub dl" style="--d:0.50s" x="256" y="186" text-anchor="end">Persona, traits, lenses</text><path class="de dash dl" style="--d:0.72s;--k:#6b6677" d="M270 182 H667" stroke-opacity=".35"/><g class="dn" style="--d:0.72s;--k:#6b6677"><circle cx="673" cy="182" r="6" style="fill:#6b6677;stroke:none"/></g><text class="sub dl" style="--d:0.55s" x="256" y="209" text-anchor="end">Subagents (replaced by tasks)</text><path class="de dash dl" style="--d:0.79s;--k:#a16207" d="M270 205 H672" stroke-opacity=".35"/><g class="dn" style="--d:0.79s;--k:#a16207"><circle cx="678" cy="205" r="6" style="fill:#a16207;stroke:none"/></g><text class="sub dl" style="--d:0.60s" x="256" y="232" text-anchor="end">Harness wake and watch tools</text><path class="de dash dl" style="--d:0.86s;--k:#a16207" d="M270 228 H672" stroke-opacity=".35"/><g class="dn" style="--d:0.86s;--k:#a16207"><circle cx="678" cy="228" r="6" style="fill:#a16207;stroke:none"/></g><text class="sub dl" style="--d:0.65s" x="256" y="255" text-anchor="end">Questions eval suite</text><g class="dn" style="--d:0.93s;--k:#6b6677"><circle cx="681" cy="251" r="6" style="fill:#6b6677;stroke:none"/></g><text class="sub dl" style="--d:0.70s" x="256" y="278" text-anchor="end">MicroVM per session</text><g class="dn" style="--d:1.00s;--k:#0f766e"><circle cx="734" cy="274" r="6" style="fill:#0f766e;stroke:none"/></g><text class="sub dl" style="--d:0.75s" x="256" y="301" text-anchor="end">Sandbox listener, run tokens</text><g class="dn" style="--d:1.07s;--k:#be185d"><circle cx="734" cy="297" r="6" style="fill:#be185d;stroke:none"/></g><text class="sub dl" style="--d:0.80s" x="256" y="324" text-anchor="end">Sandbox types</text><g class="dn" style="--d:1.14s;--k:#be185d"><circle cx="737" cy="320" r="6" style="fill:#be185d;stroke:none"/></g></svg>
 <div class="legend"><span><i style="--bg:#4338ca"></i>the model did it better</span><span><i style="--bg:#a16207"></i>it duplicated something</span><span><i style="--bg:#be185d"></i>wrong layer</span><span><i style="--bg:#0f766e"></i>heavier than the job</span><span><i style="--bg:#6b6677"></i>never earned its keep</span></div>
 </div>
-
-## Why things went
 
 | Reason | What went | The lesson |
 |---|---|---|
@@ -32,7 +36,7 @@ Every post so far described something that exists. This one is about what does n
 | **Heavier than the job** (1) | A microVM per session | A pure function should not pay for a kernel |
 | **Never earned its keep** (3) | The mining and graph memory pipeline. Persona and trait lenses. A suite for supervisors answering questions | If I cannot show it helps, it goes. That is the whole reason evals exist |
 
-## The rules that were left standing
+### The rules that were left standing
 
 | Rule | Held in |
 |---|---|
@@ -43,7 +47,7 @@ Every post so far described something that exists. This one is about what does n
 | The agent never holds the keys | [Pilot](/blog/project-waypoint/a-waypoint-i-hit-during-my-journey), [sandbox](/blog/wtf-is-agent/runtime-and-sandbox) |
 | Measure, then delete | [Evals](/blog/wtf-is-agent/knowing-it-works), this post |
 
-## Where it stands, and my verdict
+## Where it stands
 
 | Component | Status | What is open |
 |---|---|---|

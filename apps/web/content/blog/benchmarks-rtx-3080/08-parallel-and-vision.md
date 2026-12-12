@@ -14,6 +14,14 @@ date: 2026-11-16
 <div><b>~11 <small>GB</small></b><span>of resident services that must be paused to run it</span></div>
 </div>
 
+## The problem
+
+The 35B model is good enough to decide; its problem is fit. It cannot coexist with the rest of the local stack, and at one slot its throughput is flat. If slots could lift throughput without extra memory, or if vision came free, the case for the bigger model would improve.
+
+## The design
+
+Four runs on Strata: one slot as a baseline, then two and four slots with image input enabled, all through the same harness and the same 1k-token prompts. The engine and the model stay fixed, so the only variables are slots and vision.
+
 | Measured, 35B on Strata | 1 slot ([post 6](/blog/benchmarks-rtx-3080/engines-head-to-head)) | 2 slots, image input | 4 slots, image input | |
 |---|---|---|---|---|
 | Decode at 1k | 54.1 tok/s | 54.4 tok/s | 54.4 tok/s | <span class="pill good">unchanged</span> |
@@ -23,7 +31,9 @@ date: 2026-11-16
 | Aggregate, 2 requests | 47.2 tok/s | 56.6 tok/s | 57.0 tok/s | <span class="pill warn">+20%</span> |
 | Aggregate, 4 requests | 47.1 tok/s | 57.0 tok/s | 70.8 tok/s | <span class="pill warn">+50%</span> |
 
-## Result 1: parallel slots
+## What the runs found
+
+### Parallel slots
 
 <div class="chart">
 <div class="cap">Aggregate tokens per second with 4 requests in flight <small>1k-token prompts. The last bar is the 8B model from [post 6](/blog/benchmarks-rtx-3080/engines-head-to-head), for scale.</small></div>
@@ -34,11 +44,11 @@ date: 2026-11-16
 <div class="legend"><span>Axis 0 to 230 tok/s. The two models are not comparable in quality, only in how throughput scales.</span></div>
 </div>
 
-Slots help, but the gain is modest. Four slots take aggregate throughput to 1.5 times a single stream, against 2.5 times for the 8B in [post 6](/blog/benchmarks-rtx-3080/engines-head-to-head), and each request slows from 46 to about 18 tok/s. A likely reason, if part of the model lives on the CPU as in [post 5](/blog/benchmarks-rtx-3080/raw-speed), is that CPU-side work is limited by memory traffic, and more streams do not make system memory faster. I have not isolated it.
+Slots help, but the gain is modest. Four slots take aggregate throughput to 1.5 times a single stream, against 2.5 times for the 8B, and each request slows from 46 to about 18 tok/s. A likely reason, if part of the model lives on the CPU, is that CPU-side work is limited by memory traffic, and more streams do not make system memory faster. I have not isolated it.
 
-## Result 2: image input costs nothing in text speed
+### Image input costs nothing in text speed
 
-The runs are labelled as vision runs, which I take to mean image input was enabled. Text speed with it on is identical to the run without: 54.4 against 54.1 tok/s decode, and the same 0.754 s cold first token. So enabling image input appears free when no image is sent. The runs sent text prompts; what an image itself costs — image encode plus prompt read — is not measured here.
+The runs are labelled as vision runs, which I take to mean image input was enabled. Text speed with it on is identical to the run without: 54.4 against 54.1 tok/s decode, and the same 0.754 s cold first token. So enabling image input appears free when no image is sent. The runs sent text prompts; what an image itself costs, image encode plus prompt read, is not measured here.
 
 | Prompt | Cold first token | Prompt speed |
 |---|---|---|
@@ -46,29 +56,13 @@ The runs are labelled as vision runs, which I take to mean image input was enabl
 | 3,100 tokens | 2.444 s | about 1,270 tok/s |
 | 6,150 tokens | 4.581 s | about 1,340 tok/s |
 
-## Result 3: the price of testing it
+### The price of testing it
 
-Running a model this size means making room for it. Benchmark mode pauses seven services and restores them afterwards.
+Running a model this size means making room for it. Benchmark mode pauses seven services: the LLM server, embeddings and both rerankers, speech to text and text to speech, and the task classifier. About 11 GB of resident services go down, and until they are restored the local LLM, embeddings, reranking, speech and the classifier are all unavailable.
 
-| Paused while benchmarking | Why |
-|---|---|
-| The LLM server (GPU) | The 35B needs the card |
-| Embeddings and both rerankers | RAM |
-| Speech to text and text to speech | RAM |
-| The task classifier | RAM |
+That is [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal)'s criterion in practice: a model that cannot coexist with the rest of the stack is not a candidate for an always-on agent, however fast it is.
 
-About 11 GB of resident services go down. Until they are restored, **the local LLM, embeddings, reranking, speech and the classifier are all unavailable.** This is [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal)'s criterion in practice: a model that cannot coexist with the rest of the stack is not a candidate for an always-on agent, however fast it is.
-
-## Gotchas
-
-| Gotcha | Effect |
-|---|---|
-| Benchmark mode takes the stack down | Every local service stops until it is switched off. Do not run it while anything depends on them |
-| The warm and cold first tokens are identical | The engine does not reuse a prompt, with or without slots |
-| Four slots on a CPU-bound model | Throughput rises 50%, but per-request speed falls by more than half |
-| Image latency not measured | The speed runs use text prompts; what an image itself costs is a separate experiment |
-
-## Where it stands, and my verdict
+## Where it stands
 
 How the 35B has fared against the criteria from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal):
 

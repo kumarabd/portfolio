@@ -14,6 +14,19 @@ A model only knows what is in its prompt on this call. Everything the agent does
 <div><b>0</b><span>messages ever deleted</span></div>
 </div>
 
+## The problem
+
+Two costs. The first is space: the conversation outgrows the window, big tool results crowd out the request, and deleting old messages loses what happened. The second is steps: a model-only loop pays a full model call for every mechanical step.
+
+<div class="chart">
+<div class="cap">Model steps for one planning task <small>What I observed, and what moving the mechanical steps into a script should need</small></div>
+<div class="row"><span class="k">Observed, no script</span><span class="bar a5"><i style="--w:100%"></i></span><span class="v">22</span></div>
+<div class="row"><span class="k">Expected, with a script</span><span class="bar a3"><i style="--w:18%"></i></span><span class="v">about 4</span></div>
+<div class="legend"><span>One task took 570 s. Running the tools was 0 to 5% of that. The rest was the model deciding, one step at a time.</span></div>
+</div>
+
+**Latency is the number of model steps, not the cost of the tools.** The steps were mechanical: finding tools, reading a catalog, hand-building a batch with its own ids, retrying a failing call. Prose in a prompt cannot make those deterministic. A script can.
+
 ## The design
 
 <div class="diagram">
@@ -35,11 +48,9 @@ A model only knows what is in its prompt on this call. Everything the agent does
 </svg>
 </div>
 
-## Context decisions
-
 | Decision | Why |
 |---|---|
-| Context is the whole conversation, not one turn | Starting each turn blind to the one before was a real gap, found by reading the code |
+| Context is the whole conversation, not one turn | Starting each turn blind to the one before was a real gap, not a theoretical one |
 | Summaries form a tree, the current turn stays verbatim | Old content folds into summaries of summaries as it ages, so the window stays bounded |
 | Big tool results go to a file | The model sees the head, the tail, a short summary and a path, and reads more on demand |
 | Two compaction tiers | A soft tier summarises in the background at 50%. A hard tier blocks at 85% because the window is about to overflow |
@@ -47,18 +58,9 @@ A model only knows what is in its prompt on this call. Everything the agent does
 | Nothing is deleted | The prompt is a derived view over an immutable store, so compaction changes what is shown, not what is kept |
 | Memory enters on two triggers only | At the start of a conversation, or when the model asks. Re-judging relevance on every call would break the prompt cache, and cache stability won |
 
-## Skills
+### Skills
 
-A **skill** is a directory: a procedure the model follows, short prompt files, and scripts it can call as functions. The reason is a measurement, not a taste.
-
-<div class="chart">
-<div class="cap">Model steps for one planning task <small>What I observed, and what moving the mechanical steps into a script should need</small></div>
-<div class="row"><span class="k">Observed, no script</span><span class="bar a5"><i style="--w:100%"></i></span><span class="v">22</span></div>
-<div class="row"><span class="k">Expected, with a script</span><span class="bar a3"><i style="--w:18%"></i></span><span class="v">about 4</span></div>
-<div class="legend"><span>One task took 570 s. Running the tools was 0 to 5% of that. The rest was the model deciding, one step at a time.</span></div>
-</div>
-
-**Latency is the number of model steps, not the cost of the tools.** The steps were mechanical: finding tools, reading a catalog, hand-building a batch with its own ids, retrying a failing call. Prose in a prompt cannot make those deterministic. A script can. So the model asks what is missing, writes a plan, and calls one function that checks everything, builds the batch, dry-runs it and applies it all or nothing.
+A **skill** is a bundle: a procedure the model follows, short prompt files, and scripts it can call as functions. The reason is the measurement above, not a taste. The model asks what is missing, writes a plan, and calls one function that checks everything, builds the batch, dry-runs it and applies it all or nothing.
 
 | Skill rule | Why |
 |---|---|
@@ -68,17 +70,6 @@ A **skill** is a directory: a procedure the model follows, short prompt files, a
 | The agent can write a skill from a source I point it at | It goes live without a restart. Learning skills automatically from transcripts is banned |
 | No category filter on skill search | I built one and removed it the same day: labels describe the shape of a process, not the domain, so filtering excluded relevant skills |
 
-## The journey
-
-<ol class="timeline">
-<li><b>A session-wide context design.</b> Summary tree, big-result files, two compaction tiers, informed by a published design.</li>
-<li><b>Skill search.</b> Skills found by meaning, loaded on demand. A category pre-filter was added and removed within the day.</li>
-<li><b>The 22-step task.</b> A planning task took 570 s, and the trace showed why.</li>
-<li><b>Skills with scripts.</b> A procedure plus functions the model calls.</li>
-<li><b>Soft compaction.</b> Background summarising added at the 50% tier.</li>
-<li class="end"><b>Scripts as modules.</b> Skill scripts moved from a shell to code run in the sandbox.</li>
-</ol>
-
 ## What already exists
 
 | Idea | Source | What I took |
@@ -87,7 +78,7 @@ A **skill** is a directory: a procedure the model follows, short prompt files, a
 | An immutable store plus a summary tree | [LCM: Lossless Context Management](https://arxiv.org/abs/2605.04050) | The shape of my prompt. The authors' benchmarks are their own results |
 | Skills with progressive disclosure | [Anthropic's Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) | Load a skill's body only when it applies |
 
-## Where it stands, and my verdict
+## Where it stands
 
 | Component | Status | |
 |---|---|---|

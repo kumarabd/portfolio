@@ -5,7 +5,9 @@ verdict: One execution interface with several light engines, inside a sandbox th
 date: 2026-11-14
 ---
 
-Once the model writes code, that code has to run somewhere. The tempting answer is the machine the agent already lives on, and it is the wrong one. **Runtime** is what executes a program. **Sandbox** is the wall around it. I designed three versions of both on one day, and the third is the one I kept.
+Once the model writes code, that code has to run somewhere. The tempting answer is the machine the agent already lives on, and it is the wrong one: whatever the model writes, or a web page tricks it into writing, would run next to the agent's credentials and database.
+
+**Runtime** is what executes a program. **Sandbox** is the wall around it. I designed three versions of both on one day, and the third is the one I kept.
 
 <div class="stats">
 <div><b>~3 <small>s</small></b><span>to boot a microVM per session, measured on my server</span></div>
@@ -13,6 +15,10 @@ Once the model writes code, that code has to run somewhere. The tempting answer 
 <div><b>&lt; 1 <small>ms</small></b><span>to start an embedded interpreter</span></div>
 <div><b>0</b><span>secrets or network connections inside the sandbox</span></div>
 </div>
+
+## The problem
+
+Two requirements pull against each other. The code must be isolated: no secrets, no network, only the files it was given. But most agent code is glue and arithmetic, and isolation that takes seconds makes every small step expensive. The question that settled it was not how fast each engine starts, but whether a **pure function** should pay for a kernel.
 
 ## The design
 
@@ -36,14 +42,7 @@ Once the model writes code, that code has to run somewhere. The tempting answer 
 </svg>
 </div>
 
-## The journey: three designs, one day
-
-<ol class="timeline">
-<li><b>The model's commands ran in the worker.</b> As subprocesses, with the worker's entire environment: its credentials, its database pool, its model keys. Anything the model wrote, or a web page made it write, ran next to all of it.</li>
-<li><b>A microVM per session.</b> Everything the agent runs goes to a sandbox that boots on demand, with its own mounted folders. Built and verified. Cold start about 3 seconds.</li>
-<li><b>Code mode in an embedded interpreter.</b> The model writes a Python program against the connected services instead of calling tools one at a time. It runs in a small Rust interpreter that starts in under a millisecond.</li>
-<li class="end"><b>One interface, light engines.</b> A skill's real scripts ran byte for byte identically on Python compiled to WebAssembly, in about 34 ms with no VM. The microVM per session was removed.</li>
-</ol>
+One interface, several light engines. A request names the language, the program, what it may touch and its limits; which engine runs it is not the caller's business. The sandbox has no network and no secrets, so a compromised engine finds an empty room. A tool call goes out over one socket, to the harness, which applies the approval rule and holds the access. The browser gets its own sandbox, because it needs the internet and parses hostile pages.
 
 <div class="chart">
 <div class="cap">Time to start running code <small>Log scale: each step right is ten times slower</small></div>
@@ -53,8 +52,6 @@ Once the model writes code, that code has to run somewhere. The tempting answer 
 <div class="legend"><span>Figures from my own spike and server. Cold starts depend on hardware.</span></div>
 </div>
 
-## Decisions that held
-
 | Decision | Why |
 |---|---|
 | The worker executes no code the model chose | Whatever runs it next to credentials can be steered by a web page |
@@ -63,7 +60,7 @@ Once the model writes code, that code has to run somewhere. The tempting answer 
 | The harness applies the approval rule | A script cannot lift an approval the model would face |
 | The browser gets its own sandbox | It needs the internet and parses hostile pages, so it must not share a box with files |
 | Do not boot a VM to run a pure function | Most agent code is glue and arithmetic. A 3-second VM is the wrong price for it |
-| Access is a connection, not a kind of sandbox | I added sandbox types, one with infrastructure access, and withdrew them the same day. Privilege belongs with the credential, in Pilot |
+| Access is a connection, not a kind of sandbox | Privilege belongs with the credential, in Pilot |
 
 ## What already exists
 
@@ -75,9 +72,9 @@ Once the model writes code, that code has to run somewhere. The tempting answer 
 | V8 isolates ([Cloudflare Code Mode](https://blog.cloudflare.com/code-mode/)) | An isolate with no general internet | Created on demand, no container | Great for JavaScript glue |
 | WebAssembly runtimes and embedded interpreters (wasmtime, [Monty](https://github.com/pydantic/monty)) | A capability sandbox: sees only what it is handed | 1 to 34 ms in my spike | Light and strict, but a subset of the language, or a runtime to maintain |
 
-Published start-up figures conflict between vendors and benchmarks, so treat them as ranges ([one comparison](https://upstash.com/blog/ai-agent-sandbox-providers-compared-2026)). The question that mattered to me was not the number. It was whether a **pure function** should pay for a kernel.
+Published start-up figures conflict between vendors and benchmarks, so treat them as ranges ([one comparison](https://upstash.com/blog/ai-agent-sandbox-providers-compared-2026)). The question that mattered to me was not the number. It was whether a pure function should pay for a kernel.
 
-## Where it stands, and my verdict
+## Where it stands
 
 | Component | Status | |
 |---|---|---|

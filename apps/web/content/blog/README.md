@@ -1,5 +1,7 @@
 # Writing a series
 
+Style guide: `.claude/skills/blog-authoring/SKILL.md` (four acts, visual budget, verdict contract).
+
 ```
 content/blog/
   <series-slug>/

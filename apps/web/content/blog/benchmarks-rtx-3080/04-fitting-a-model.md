@@ -14,7 +14,30 @@ With Ollama as the only thing on the GPU, one question remained: which model do 
 <div><b>5.6 <small>GiB</small></b><span>what an fp16 KV cache at 40k would have cost</span></div>
 </div>
 
-## The three candidates
+## The problem
+
+Memory is arithmetic. Weights are parameters × bytes each:
+
+| Precision | Bytes per parameter | 7B | 13B |
+|---|---|---|---|
+| FP16 | 2 | 14 GB | 26 GB |
+| INT8 | 1 | 7 GB | 13 GB |
+| 4-bit | about 0.5 | about 3.5 GB | about 6.5 GB |
+
+The KV cache grows per token:
+
+Each token in the KV cache costs 2 × layers × key/value heads × head dimension × bytes per value.
+
+For Qwen3 8B, 36 layers, 8 key/value heads and a head dimension of 128, the cache at 40k tokens in fp16 costs 5.6 GiB, which pushes weights plus cache to 10.3 GiB. That does not fit. Compressed to q8_0, the same cache is 2.99 GiB and the total is 7.7 GiB, which does. **The q8_0 cache is what makes 40k context possible at all.**
+
+| KV cache type | Per token | At 32k | At 40k | Weights + KV at 40k |
+|---|---|---|---|---|
+| fp16 | 147,456 B | 4.50 GiB | 5.62 GiB | <span class="pill bad">10.3 GiB, does not fit</span> |
+| q8_0 | 78,336 B | 2.39 GiB | 2.99 GiB | <span class="pill good">7.7 GiB, fits</span> |
+
+## The design
+
+Three candidates, each a different answer to the same budget:
 
 <div class="chart">
 <div class="cap">Generation speed by model <small>tokens per second, one stream, measured on this card</small></div>
@@ -32,58 +55,13 @@ With Ollama as the only thing on the GPU, one question remained: which model do 
 
 The 14B fell off the cliff from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal): roughly 9 GB of weights before any KV cache, so a fifth of it ran on the CPU and generation crawled. The 9B was faster and lighter but picked the wrong tool half the time. Qwen3 8B gave up some speed and all vision for the best tool accuracy, and an agent needs tool accuracy more than anything.
 
-## The physics: predicting fit
+Two supporting decisions came with it. An OpenAI-compatible proxy sits in front, where two model names point at the same Qwen3 8B weights and differ only in a per-request thinking flag, so switching never reloads the model. Embeddings and both rerankers moved to the CPU, so they stop competing with the language model for the card.
 
-Memory is arithmetic. Weights are parameters × bytes each:
-
-| Precision | Bytes per parameter | 7B | 13B |
-|---|---|---|---|
-| FP16 | 2 | 14 GB | 26 GB |
-| INT8 | 1 | 7 GB | 13 GB |
-| 4-bit | about 0.5 | about 3.5 GB | about 6.5 GB |
-
-The KV cache grows per token:
-
-```text
-bytes per token = 2 × layers × kv_heads × head_dim × bytes_per_value
-```
-
-```python
-def fits(params_b, bits, layers, kv_heads, head_dim, ctx, vram_gb=10, overhead_gb=1.0, kv_bytes=2):
-    weights = params_b * 1e9 * bits / 8
-    kv = 2 * layers * kv_heads * head_dim * kv_bytes * ctx
-    total = (weights + kv) / 2**30 + overhead_gb
-    return round(total, 1), total <= vram_gb
-```
-
-Qwen3 8B has 36 layers, 8 key/value heads and a head dimension of 128 (from its published config). The table is where a setting decides whether it runs at all:
-
-| KV cache type | Per token | At 32k | At 40k | Weights + KV at 40k |
-|---|---|---|---|---|
-| fp16 | 147,456 B | 4.50 GiB | 5.62 GiB | <span class="pill bad">10.3 GiB, does not fit</span> |
-| q8_0 | 78,336 B | 2.39 GiB | 2.99 GiB | <span class="pill good">7.7 GiB, fits</span> |
-
-Weights are 4.68 GiB, so the q8_0 cache gives 7.07 GiB at 32k and 7.67 GiB at 40k. I measured 7.6 and 8.3, an implied overhead of 0.5 to 0.6 GiB. **The q8_0 cache is what makes 40k context possible at all.** The server settings that came out of it:
-
-```text
-OLLAMA_CONTEXT_LENGTH=40960
-OLLAMA_NUM_PARALLEL=1
-OLLAMA_FLASH_ATTENTION=1
-OLLAMA_KV_CACHE_TYPE=q8_0
-OLLAMA_KEEP_ALIVE=10m
-```
-
-## What I produced
-
-- An OpenAI-compatible proxy in front, where two model names point at the same Qwen3 8B weights and differ only in a per-request thinking flag, so switching never reloads the model.
-- Embeddings and both rerankers moved to the CPU, so they stop competing with the language model.
-- A calculator for fit, above, that I now run before downloading any model.
-
-## Where it stands, and my verdict
+## Where it stands
 
 How the datasheet's predictions from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal) held up so far:
 
-| Question from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal) | Paper said | Measured | |
+| Question | Paper said | Measured | |
 |---|---|---|---|
 | Does a 7 to 8B model fit? | Yes, with room | Qwen3 8B at 40k uses 8.3 GB, fully on GPU | <span class="pill good">held</span> |
 | Is 10 GB a cliff? | Yes | The 14B offloaded 21% and ran at 12.3 tok/s | <span class="pill good">held</span> |

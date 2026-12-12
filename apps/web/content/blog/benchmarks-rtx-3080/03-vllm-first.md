@@ -5,14 +5,24 @@ verdict: vLLM claimed 8.5 of 10 GiB for a 7B model and sharing failed twice, so 
 date: 2026-04-19
 ---
 
-The goal from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal) was one card carrying many jobs. The first engine I reached for was the one built for serious inference, and it taught me the most important rule about this card quickly.
+The goal from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal) was one card carrying many jobs. The first engine I reached for was the one built for serious inference, and it taught me the most important rule about this card quickly: **fitting and sharing are different questions.**
 
 <div class="stats">
-<div><b>8.5 <small>GiB</small></b><span>claimed by vLLM at <code>gpu_memory_utilization=0.90</code></span></div>
+<div><b>8.5 <small>GiB</small></b><span>claimed by vLLM for a 7B model</span></div>
 <div><b>1.5 <small>GiB</small></b><span>left for everything else</span></div>
 <div><b>4</b><span>weeks that GPU time-slicing lasted</span></div>
 <div><b>0</b><span>requests a resident chat model received in 72 hours</span></div>
 </div>
+
+## The problem
+
+A model on a GPU needs three kinds of memory:
+
+- **Weights**: parameters × bytes per parameter. A 7B model is 14 GB in FP16 and roughly a third of that at 4 bits.
+- **KV cache**: the attention keys and values for every token in the context, which grows with context length and with the number of requests in flight.
+- **Overhead**: the CUDA context, framework buffers and activations, commonly several hundred megabytes up to a gigabyte.
+
+Only the weights are fixed. The KV cache is a budget you choose, and that is where engines differ.
 
 <div class="chart">
 <div class="cap">VRAM budget over time <small>GiB of the 10 GiB card. Aug and Sep are planned allocations; Oct is measured and derived.</small></div>
@@ -23,51 +33,23 @@ The goal from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal) was one 
 <div class="legend"><span><i style="--bg:#a16207"></i>vLLM (all in)</span><span><i style="--bg:#1c1a24"></i>model weights</span><span><i style="--bg:#4338ca"></i>KV cache</span><span><i style="--bg:#6b6677"></i>overhead</span><span><i style="--bg:#0f766e"></i>embedder</span><span><i style="--bg:#be185d"></i>real-time STT</span></div>
 </div>
 
+## The design
 
-<ol class="timeline">
-<li><b>Ray Serve + vLLM.</b> An inference image built in CI, served with Ray Serve, with OpenTelemetry and monitoring from day one.</li>
-<li><b>Tuned and pinned.</b> Serving Qwen2.5-7B-Instruct (AWQ 4-bit): memory from 0.85 to 0.90, prefix caching on, context capped at 4,096, concurrency limit 8 to 128. vLLM pinned back from 0.8.5 to 0.7.3.</li>
-<li><b>Ollama arrives.</b> Added next to vLLM as a multi-model server, first for the embedder. The notes already say one 7B model saturates the card.</li>
-<li><b>Chat out, OCR in.</b> A general chat model on Ollama had seen zero requests in 72 hours, so its slot became an OCR model. By then vLLM is disabled.</li>
-<li><b>A second job on the GPU.</b> Real-time speech to text added alongside Ollama using GPU time-slicing.</li>
-<li class="end"><b>Removed again.</b> Ollama alone did not need time-slicing, so both went.</li>
-</ol>
+vLLM is built for throughput: continuous batching, a paged KV cache, many concurrent requests. On paper it is the serious option. On this card it had one visible problem: it claimed 90% of the card up front and carved its own pool for the KV cache. That is good engineering for a dedicated server and the wrong shape for a shared card. The weights of a 7B 4-bit model were a fraction of the 8.5 GiB it took, and the rest was reserved for concurrency I was not using.
 
-## The physics: where the memory goes
+The second attempt was to share the card directly. Ollama loads and unloads models on demand, so several can coexist. I put an embedder on it, then an OCR model, then added real-time speech to text through GPU time-slicing, which makes one GPU look like two so two services can each claim one.
 
-A model on a GPU needs three kinds of memory:
+Time-slicing shares the schedule, not the memory. Both services could start, but they still shared one 10 GiB pool, and the 3 GiB for speech to text was never verified under load. The arrangement lasted about four weeks. Meanwhile the chat model that was holding VRAM had received zero requests in 72 hours.
 
-- **Weights**: parameters × bytes per parameter. A 7B model is 14 GB in FP16 and roughly a third of that at 4 bits.
-- **KV cache**: the attention keys and values for every token in the context, which grows with context length and with the number of requests in flight.
-- **Overhead**: the CUDA context, framework buffers and activations, commonly several hundred megabytes up to a gigabyte.
+Two rules came out of it: treat the budget as a sum that has to hold with every service running, and give nothing VRAM without measured traffic.
 
-Only the first is fixed. The KV cache is a budget you choose, and that is where engines differ.
-
-## Round 1: vLLM on its own
-
-vLLM is built for throughput: continuous batching, a paged KV cache, many concurrent requests. On paper it is the serious option. On this card it had one visible problem.
-
-The top row of the chart above is the whole story of round 1. `gpu_memory_utilization=0.90` tells vLLM to claim 90% of the card up front and carve its own pool for the KV cache. That is good engineering for a dedicated server and the wrong shape for a shared card: **the weights of a 7B 4-bit model are a fraction of the 8.5 GiB it took, and the rest was reserved for concurrency I was not using.**
-
-## Round 2: sharing the card
-
-Ollama loads and unloads models on demand, so several can coexist. I had put an embedder on it earlier, then an OCR model, then added real-time speech to text through GPU time-slicing, which makes one GPU look like two so two services can each claim one.
-
-| Gotcha | What happened | What I do now |
+| Need | vLLM | Ollama |
 |---|---|---|
-| Time-slicing does not isolate memory | Both services could start, but they still shared one 10 GiB pool. The 3 GiB for speech to text was never verified under load | Treat the budget as a sum I must check with `nvidia-smi` running both |
-| Config outside version control | The GPU-sharing setting lived outside my deployment config | Document it, or avoid it |
-| A resident model nobody called | The chat model had zero requests in 72 hours | Measure traffic before assigning VRAM. `keepAlive` went from 24 h to 10 min |
+| Share the GPU with other models | <span class="pill bad">wants the whole card</span> | <span class="pill good">loads on demand</span> |
+| Several models resident | <span class="pill bad">no</span> | <span class="pill good">up to two</span> |
+| Many concurrent requests | <span class="pill good">its strength (not benchmarked here)</span> | <span class="pill warn">one parallel request per model</span> |
 
-The experiment lasted about four weeks and was then removed. It was a useful failure: it showed that "schedulable" and "fits" are different questions.
-
-## What I produced
-
-- A GPU budget document stating every allocation and how to verify it (`ollama ps`, `nvidia-smi`).
-- A rule: nothing gets VRAM without measured traffic.
-- The decision to make Ollama the only thing on the GPU.
-
-## Where it stands, and my verdict
+## Where it stands
 
 Against the starting position from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal):
 
@@ -76,13 +58,7 @@ Against the starting position from [post 1](/blog/benchmarks-rtx-3080/the-chip-a
 | Fits, resident, shareable | vLLM took 8.5 of 10 GiB. Time-slicing shared the schedule, not the memory | <span class="pill bad">sharing failed twice</span> |
 | Fast enough | Not measured yet. vLLM was never benchmarked head to head | <span class="pill">untested</span> |
 | Decisions I would trust | Not measured yet | <span class="pill">untested</span> |
-| Easy to run | vLLM needed Ray, a custom image and a version pin. Ollama is one service | <span class="pill warn">Ollama simpler</span> |
-
-| Need | vLLM + Ray | Ollama |
-|---|---|---|
-| Share the GPU with other models | <span class="pill bad">wants the whole card</span> | <span class="pill good">loads on demand</span> |
-| Several models resident | <span class="pill bad">no</span> | <span class="pill good">up to two</span> |
-| Many concurrent requests | <span class="pill good">its strength (not benchmarked here)</span> | <span class="pill warn">one parallel request per model</span> |
+| Easy to run | vLLM needed a separate serving stack and a version pin. Ollama is one service | <span class="pill warn">Ollama simpler</span> |
 
 **Verdict: Ollama, for operational reasons.** I never benchmarked vLLM, so I will not claim it is slower. What I can say is that it wants the whole card, my workload is one user plus agents, and everything else on this GPU got simpler once it left. vLLM would win on a dedicated card with many concurrent users.
 
