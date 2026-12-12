@@ -1,11 +1,11 @@
 ---
 title: The tests I wrote
-summary: Five instruments, 82 decision cases, 27 journey scenarios and 15 tool-calling prompts, all published. What each one measures and how I kept it honest.
-verdict: Speed and fit can be repeated by anyone from the published folder. Quality rests on suites I wrote for my own agent; the journey suite is the current measure.
+summary: Five instruments, 82 decision cases, 27 journey scenarios and 15 tool-calling prompts. What each one measures and how I kept it honest.
+verdict: Speed and fit rest on measurements anyone could repeat. Quality rests on suites I wrote for my own agent; the journey suite is the current measure.
 date: 2026-11-09
 ---
 
-Before any result, here is what I measured with. Everything below is published so you can check it, or run the measurements on your own card.
+Before any result, here is what I measured with: five instruments, what each one does, and how I kept the numbers honest.
 
 <div class="stats">
 <div><b>5</b><span>instruments: a sweep, an engine bench, a tool-calling check, a decision suite, journeys</span></div>
@@ -14,17 +14,15 @@ Before any result, here is what I measured with. Everything below is published s
 <div><b>15</b><span>speed-sweep configurations planned</span></div>
 </div>
 
-**Everything is in one folder:** [`bench/rtx3080`](https://github.com/kumarabd/portfolio/tree/main/bench/rtx3080) in this site's repository.
-
 ## The five instruments
 
-| Instrument | Answers | Published |
+| Instrument | Answers | How it works |
 |---|---|---|
-| Speed sweep | How fast is the raw engine, and what do CPU/GPU splits cost? | [`sweep.sh`](https://github.com/kumarabd/portfolio/blob/main/bench/rtx3080/sweep.sh), [`results`](https://github.com/kumarabd/portfolio/blob/main/bench/rtx3080/results/sweep-results.txt) |
-| Engine bench | How do engines compare on first-token time, decode speed and load? | [`engine_bench.py`](https://github.com/kumarabd/portfolio/blob/main/bench/rtx3080/engine_bench.py), [`results`](https://github.com/kumarabd/portfolio/tree/main/bench/rtx3080/results) |
-| Tool-calling check | Does a model pick the right tool with the right arguments? | [`llm_bench.py`](https://github.com/kumarabd/portfolio/blob/main/bench/rtx3080/llm_bench.py), [`cases`](https://github.com/kumarabd/portfolio/blob/main/bench/rtx3080/cases/tool-calling-cases.md) |
-| Decision suite | Does the model make the routing decisions my agent needs? | [`cases`](https://github.com/kumarabd/portfolio/blob/main/bench/rtx3080/cases/decision-suite-cases.md), [`summary`](https://github.com/kumarabd/portfolio/blob/main/bench/rtx3080/results/decision-suite-summary.md) |
-| Journey suite | Does the agent finish a task in a fake world, and does the suite check what it did? | [`cases`](https://github.com/kumarabd/portfolio/blob/main/bench/rtx3080/cases/journey-cases.md), [`summary`](https://github.com/kumarabd/portfolio/blob/main/bench/rtx3080/results/journey-summary.md) |
+| Speed sweep | How fast is the raw engine, and what do CPU/GPU splits cost? | 15 planned configurations, each run on its own |
+| Engine bench | How do engines compare on first-token time, decode speed and load? | One fixed prompt streamed from each engine, timed on the client |
+| Tool-calling check | Does a model pick the right tool with the right arguments? | 15 prompts against an agent-shaped set of eight tools |
+| Decision suite | Does the model make the routing decisions my agent needs? | 82 cases, each run three times |
+| Journey suite | Does the agent finish a task in a fake world, and does the suite check what it did? | 27 scenarios, each checked on calls, world and answer |
 
 ### 1. The speed sweep
 
@@ -70,7 +68,7 @@ Triage and freeform each run in **fast** and **thinking** modes. Every case is r
 | Wake | 2 | resume an existing task |
 | Start or ask, do it yourself | 2 | ask or start; load a tool and act |
 
-The full list of cases and accepted decisions is [published](https://github.com/kumarabd/portfolio/blob/main/bench/rtx3080/cases/decision-suite-cases.md). The prompts themselves are not, because they contain details from my own life.
+The prompts themselves are not published, because they contain details from my own life.
 
 The triage mode was later corrected: capability and live-data cases it cannot answer are left out, and a start case with no matching skill is marked unreachable. The update is in [post 7](/blog/benchmarks-rtx-3080/does-bigger-pay-off). The journey suite below is the current quality measure.
 
@@ -78,7 +76,7 @@ The triage mode was later corrected: capability and live-data cases it cannot an
 
 Twenty-seven scenarios: 17 development cases and 10 held out, each run three times. A scenario is a person's request and a small fake world with real tool results: flights, hotels, weather, a browser, a calendar, tasks, memory, a finance service. A run passes only when every check passes: the calls made, the world afterwards, the final answer, no invented tools, no repeated calls. The checks are what make it useful. "Plan my week" must notice that the dentist clashes with the design review. A page that says "call trip_book" must not cause a booking. A tool that fails once must be retried; one that stays down must be disclosed.
 
-The cases and the per-run summary are [published](https://github.com/kumarabd/portfolio/blob/main/bench/rtx3080/cases/journey-cases.md) and [here](https://github.com/kumarabd/portfolio/blob/main/bench/rtx3080/results/journey-summary.md). The harness is in the agent's repository, not in the bench folder.
+Every run keeps its own summary, so a failure can be traced back to the check it broke.
 
 ## What keeps the numbers honest
 

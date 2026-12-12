@@ -82,9 +82,9 @@ Before measuring anything, the specs already make claims. These are what the res
 
 | Criterion | How I measure it | Instrument |
 |---|---|---|
-| It fits, stays resident, and can share | VRAM actually used, GPU offload | `ollama ps`, `nvidia-smi` |
-| It is fast enough to feel interactive | First-token time, tokens per second, throughput under load | `engine_bench.py`, `sweep.sh` |
-| It makes decisions I would trust | Pass rate on tool-calling and routing cases | `llm_bench.py`, the decision suite |
+| It fits, stays resident, and can share | VRAM actually used, GPU offload | Memory readings from the card |
+| It is fast enough to feel interactive | First-token time, tokens per second, throughput under load | The speed sweep and engine bench |
+| It makes decisions I would trust | Pass rate on tool-calling and routing cases | The tool-calling check and decision suite |
 | One person can keep it running | Number of moving parts, what breaks | Notes in each post |
 
 The next post describes the instruments, and the rest follow the optimisation in order (the table at the top maps them).

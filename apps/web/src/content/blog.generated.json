@@ -20,7 +20,7 @@
   {
     "slug": "benchmarks-rtx-3080",
     "title": "Benchmarks with RTX 3080",
-    "summary": "What I wanted from a 10 GB RTX 3080, the tests I wrote to find out, and how I tuned engines and models until it fit. Test code and cases are published.",
+    "summary": "What I wanted from a 10 GB RTX 3080, the tests I wrote to find out, and how I tuned engines and models until it fit.",
     "posts": [
       {
         "slug": "the-chip-and-the-goal",
@@ -37,10 +37,10 @@
         "slug": "the-tests",
         "file": "02-the-tests.md",
         "title": "The tests I wrote",
-        "summary": "Five instruments, 82 decision cases, 27 journey scenarios and 15 tool-calling prompts, all published. What each one measures and how I kept it honest.",
+        "summary": "Five instruments, 82 decision cases, 27 journey scenarios and 15 tool-calling prompts. What each one measures and how I kept it honest.",
         "date": "2026-11-09",
         "when": "Nov 9, 2026",
-        "verdict": "Speed and fit can be repeated by anyone from the published folder. Quality rests on suites I wrote for my own agent; the journey suite is the current measure.",
+        "verdict": "Speed and fit rest on measurements anyone could repeat. Quality rests on suites I wrote for my own agent; the journey suite is the current measure.",
         "draft": false,
         "minutes": 6
       },

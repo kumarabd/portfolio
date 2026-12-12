@@ -15,7 +15,7 @@ The goal from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal) was one 
 </div>
 
 <div class="chart">
-<div class="cap">VRAM budget over time <small>GiB of the 10 GiB card. From my GPU budget notes: Aug and Sep are planned allocations, Oct is measured and derived parts.</small></div>
+<div class="cap">VRAM budget over time <small>GiB of the 10 GiB card. Aug and Sep are planned allocations; Oct is measured and derived.</small></div>
 <div class="vram"><span class="k">Jun · vLLM</span><div class="stack"><i style="--g:8.5;--bg:#a16207">vLLM 8.5</i><i class="free" style="--g:1.5">1.5 free</i></div></div>
 <div class="vram"><span class="k">Aug · Ollama + STT</span><div class="stack"><i style="--g:4;--bg:#1c1a24">OCR 4.0</i><i style="--g:.4;--bg:#0f766e"></i><i style="--g:1.7;--bg:#6b6677">KV 1.7</i><i style="--g:3;--bg:#be185d">WhisperLive 3.0</i><i class="free" style="--g:.9"></i></div></div>
 <div class="vram"><span class="k">Sep · Ollama</span><div class="stack"><i style="--g:4;--bg:#1c1a24">OCR 4.0</i><i style="--g:.4;--bg:#0f766e"></i><i style="--g:1.7;--bg:#6b6677">KV 1.7</i><i class="free" style="--g:3.9">3.9 free</i></div></div>

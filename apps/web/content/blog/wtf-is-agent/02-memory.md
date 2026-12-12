@@ -75,7 +75,7 @@ I read the main systems before rebuilding. What each keeps of where a memory cam
 | [Hindsight](https://arxiv.org/abs/2512.12818) | Four networks of facts and observations | Observations list their source fact ids (in the released code) | Facts can be invalidated | Deleting a document removes the observations built from it (in the released code) |
 | Mine | Raw text, base facts, a derived layer | One table, for six kinds of record | Each conclusion supersedes with history | One operation walks the trail |
 
-This is from my reading notes of the papers and, for Hindsight, its released code. I first claimed in my own draft that nobody had lineage or deletion. That was **wrong**: Hindsight's code has both for observations. What remains different is breadth, one trail covering profiles, relations and written answers, and history for conclusions.
+This is from my reading of the papers and, for Hindsight, its released code. I first believed that nobody had lineage or deletion. That was **wrong**: Hindsight's code has both for observations. What remains different is breadth, one trail covering profiles, relations and written answers, and history for conclusions.
 
 ## Where it stands, and my verdict
 

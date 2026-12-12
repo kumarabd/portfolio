@@ -36,7 +36,7 @@ For Qwen3 8B Q4_K_M, 4.68 GiB or 5.02 GB, that is **151 tok/s**. Reading a promp
 ## What was actually run
 
 <div class="chart">
-<div class="cap">Planned configurations <small>15 planned in <code>sweep.sh</code></small></div>
+<div class="cap">Planned configurations <small>15 planned runs</small></div>
 <div class="row"><span class="k">Produced numbers</span><span class="bar a3"><i style="--w:40%"></i></span><span class="v">6</span></div>
 <div class="row"><span class="k">Skipped: model file missing</span><span class="bar a4"><i style="--w:53%"></i></span><span class="v">8</span></div>
 <div class="row"><span class="k">Ran, returned nothing</span><span class="bar a5"><i style="--w:7%"></i></span><span class="v">1</span></div>

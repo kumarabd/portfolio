@@ -5,7 +5,7 @@ verdict: I deleted nearly as much as I kept, and the reasons repeat: the model d
 date: 2026-06-03
 ---
 
-Every post so far described something that exists. This one is about what does not. Going back through my notes I found **thirteen things I built and later removed**. The pattern in why is the real design.
+Every post so far described something that exists. This one is about what does not. I found **thirteen things I built and later removed**. The pattern in why is the real design.
 
 <div class="stats">
 <div><b>13</b><span>components built, then deleted</span></div>
