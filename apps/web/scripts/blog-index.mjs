@@ -38,7 +38,7 @@ for (const s of readdirSync(dir).filter((n) => statSync(join(dir, n)).isDirector
     need(file, d, "title", "summary", "date");
     // drafts are written and previewed with BLOG_DRAFTS=1 (pnpm dev) and never reach a build
     if (d.draft === "true" && !process.env.BLOG_DRAFTS) continue;
-    posts.push({ slug: f.replace(/^\d+-/, "").replace(/\.md$/, ""), file: f, title: d.title, summary: d.summary, date: d.date, when: when(d.date, d.until), verdict: d.verdict ?? "", draft: d.draft === "true", minutes: Math.max(1, Math.round(body.split(/\s+/).length / 200)) });
+    posts.push({ slug: f.replace(/^\d+-/, "").replace(/\.md$/, ""), file: f, title: d.title, summary: d.summary, date: d.date, when: when(d.date, d.until), verdict: d.verdict ?? "", draft: d.draft === "true", minutes: Math.max(1, Math.round(body.replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length / 200)) });
   }
   if (posts.length) series.push({ slug: s, title: data.title, summary: data.summary, order: Number(data.order ?? 100), posts });
 }

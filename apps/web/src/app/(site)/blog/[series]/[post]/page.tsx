@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BlogIcons } from "@/components/blog-icons";
 import { BlogMotion } from "@/components/blog-motion";
 import { allSeries, getPost } from "@/lib/blog";
 
@@ -21,6 +22,7 @@ export default async function PostPage({ params }: Props) {
   const { series: s, post: p, index, prev, next, html } = found;
   return (
     <main className="doc">
+      <BlogIcons />
       <Link href={`/blog/${s.slug}`} className="back-link">&larr; {s.title}</Link>
       <article>
         <h1>{p.title}</h1>

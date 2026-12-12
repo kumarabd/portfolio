@@ -13,7 +13,7 @@
         "when": "Dec 5, 2026",
         "verdict": "One front door I own, in front of every machine I own, with each machine's Pilot holding its keys: the design is settled, Pilot's core is built, and Tower is next.",
         "draft": false,
-        "minutes": 11
+        "minutes": 6
       },
       {
         "slug": "the-pi-in-the-kitchen",
@@ -24,7 +24,7 @@
         "when": "Dec 12, 2026",
         "verdict": "A Raspberry Pi now joins the door from one flashed card, with no open port and no key in the agent; what is left is the gate in front of the places that already exist.",
         "draft": false,
-        "minutes": 11
+        "minutes": 9
       }
     ]
   },
@@ -75,7 +75,7 @@
         "when": "Sep 26, 2026",
         "verdict": "Qwen3 8B at 40k context with a q8_0 KV cache: the only candidate that is fully resident and best at choosing tools.",
         "draft": false,
-        "minutes": 4
+        "minutes": 3
       },
       {
         "slug": "raw-speed",
@@ -86,7 +86,7 @@
         "when": "Nov 11, 2026",
         "verdict": "The 8B generates at 79% of the bandwidth ceiling and reads prompts faster than my ceiling allowed, so the ceiling was wrong. The 35B runs but is 1.8x slower to generate.",
         "draft": false,
-        "minutes": 5
+        "minutes": 4
       },
       {
         "slug": "engines-head-to-head",
@@ -119,7 +119,7 @@
         "when": "Nov 16, 2026",
         "verdict": "Parallel slots raise the 35B's throughput from 47 to 71 tok/s at four requests, and image input costs nothing in text speed. It still cannot reuse a prompt and still needs the rest of the stack switched off — but on the corrected journey suite it passes 72 of 81, against the 8B's 32.",
         "draft": false,
-        "minutes": 5
+        "minutes": 4
       },
       {
         "slug": "a-faster-challenger",
@@ -148,7 +148,7 @@
         "when": "Jun 3, 2026",
         "verdict": "An agent is a model in a loop plus seven things around it. The loop, memory and tools are the spine; the rest is where I rebuilt the most.",
         "draft": false,
-        "minutes": 7
+        "minutes": 5
       },
       {
         "slug": "memory",
@@ -159,7 +159,7 @@
         "when": "Jun 3, 2026",
         "verdict": "Store the raw text, keep facts small, derive everything else, and make every belief point back to its source so it can be traced and forgotten. The design is built; two journeys pass, but a memory benchmark is still missing.",
         "draft": false,
-        "minutes": 7
+        "minutes": 5
       },
       {
         "slug": "the-harness",
@@ -170,7 +170,7 @@
         "when": "Aug 14, 2026",
         "verdict": "Keep the model's loop, change where it runs: durable, one active turn per conversation, interrupts as signals. Let the model steer and delete the routers, lanes and planners that tried to help.",
         "draft": false,
-        "minutes": 6
+        "minutes": 5
       },
       {
         "slug": "context-and-skills",
@@ -181,7 +181,7 @@
         "when": "Aug 23, 2026",
         "verdict": "Keep everything, show the model a summarised view, store big results as files, and compact in two tiers. Put mechanical steps in skill scripts, because an agent's latency is its number of model steps.",
         "draft": false,
-        "minutes": 6
+        "minutes": 5
       },
       {
         "slug": "runtime-and-sandbox",
@@ -192,7 +192,7 @@
         "when": "Nov 14, 2026",
         "verdict": "One execution interface with several light engines, inside a sandbox that has no network and no secrets. I built a microVM per session first and replaced it within a day, because a pure function should not need a VM.",
         "draft": false,
-        "minutes": 7
+        "minutes": 5
       },
       {
         "slug": "autonomy-and-governance",
@@ -203,7 +203,7 @@
         "when": "Aug 7, 2026",
         "verdict": "An agent only needs a wake when its own reasoning is needed later; everything else is a notification. Asking is a durable pause, approvals are the same pause, and stopping is a clean result, not a crash.",
         "draft": false,
-        "minutes": 7
+        "minutes": 6
       },
       {
         "slug": "knowing-it-works",
@@ -225,7 +225,7 @@
         "when": "Jun 3, 2026",
         "verdict": "I deleted nearly as much as I kept, and the reasons repeat: the model did it better, it duplicated something, it sat in the wrong layer, or it was heavier than the job. The design is what survived.",
         "draft": false,
-        "minutes": 6
+        "minutes": 4
       },
       {
         "slug": "ai-is-a-label",

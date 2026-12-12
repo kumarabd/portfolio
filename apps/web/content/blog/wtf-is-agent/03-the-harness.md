@@ -32,16 +32,16 @@ A crash lost the task. One process held the only copy of the conversation guard.
 <path class="de" pathLength="1" style="--d:1.3s;--k:#4338ca" d="M470 270 V170" />
 <path class="de" pathLength="1" style="--d:1.7s;--k:#a16207" d="M530 70 V170"/>
 <path class="de" pathLength="1" style="--d:2.1s;--k:#0f766e" d="M670 170 V70"/>
-<g class="dn" style="--d:.5s;--k:#a16207"><circle cx="120" cy="70" r="9"/></g><text class="sub dl" style="--d:.6s" x="120" y="50" text-anchor="middle">message</text>
-<g class="dn tint" style="--d:.8s;--k:#1c1a24"><rect x="145" y="152" width="90" height="36" rx="9"/><text x="190" y="175" text-anchor="middle" style="font-size:12.5px">model</text></g>
-<g class="dn tint" style="--d:1s;--k:#4338ca"><rect x="245" y="252" width="90" height="36" rx="9"/><text x="290" y="275" text-anchor="middle" style="font-size:12.5px">tool call</text></g>
-<g class="dn" style="--d:1.15s;--k:#be185d"><circle cx="380" cy="170" r="14"/><path d="M372 162 L388 178 M388 162 L372 178" style="stroke:#be185d;stroke-width:2.5;stroke-linecap:round"/></g><circle class="ring" cx="380" cy="170" r="20" style="--k:#be185d;--d:1.5s"/><text class="sub dl" style="--d:1.2s" x="380" y="206" text-anchor="middle">process dies</text>
-<g class="dn tint" style="--d:1.4s;--k:#0f766e"><rect x="410" y="152" width="120" height="36" rx="9"/><text x="470" y="175" text-anchor="middle" style="font-size:12.5px">resumes here</text></g>
+<g class="dn" style="--d:.5s;--k:#a16207"><use href="#i-message-square" x="112" y="62" width="16" height="16" class="ico"/></g><text class="sub dl" style="--d:.6s" x="120" y="50" text-anchor="middle">message</text>
+<g class="dn tint" style="--d:.8s;--k:#1c1a24"><rect x="145" y="152" width="90" height="36" rx="9"/><use href="#i-cpu" x="151" y="160" width="12" height="12" class="ico"/><text x="190" y="175" text-anchor="middle" style="font-size:12.5px">model</text></g>
+<g class="dn tint" style="--d:1s;--k:#4338ca"><rect x="245" y="252" width="90" height="36" rx="9"/><use href="#i-wrench" x="251" y="260" width="12" height="12" class="ico"/><text x="290" y="275" text-anchor="middle" style="font-size:12.5px">tool call</text></g>
+<g class="dn" style="--d:1.15s;--k:#be185d"><circle cx="380" cy="170" r="14"/><use href="#i-x" x="372" y="162" width="16" height="16" class="ico" style="color:#be185d"/></g><circle class="ring" cx="380" cy="170" r="20" style="--k:#be185d;--d:1.5s"/><text class="sub dl" style="--d:1.2s" x="380" y="206" text-anchor="middle">process dies</text>
+<g class="dn tint" style="--d:1.4s;--k:#0f766e"><rect x="410" y="152" width="120" height="36" rx="9"/><use href="#i-refresh-cw" x="416" y="160" width="12" height="12" class="ico"/><text x="470" y="175" text-anchor="middle" style="font-size:12.5px">resumes here</text></g>
 <text class="sub dl" style="--d:1.5s" x="545" y="236" text-anchor="middle">finished work is not replayed</text>
-<g class="dn" style="--d:1.6s;--k:#a16207"><circle cx="530" cy="70" r="9"/></g><text class="sub dl" style="--d:1.7s" x="530" y="50" text-anchor="middle">new message</text>
-<g class="dn tint" style="--d:1.9s;--k:#1c1a24"><rect x="555" y="152" width="100" height="36" rx="9"/><text x="605" y="175" text-anchor="middle" style="font-size:12.5px">folded in</text></g>
-<g class="dn" style="--d:2s;--k:#0f766e"><circle cx="670" cy="70" r="9" style="fill:#0f766e"/></g><text class="sub dl" style="--d:2.1s" x="670" y="50" text-anchor="middle">reply</text>
-<circle class="pk" r="5" style="--k:#a16207"><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M120 70 V170 H290 V270 M290 270 V170 H470 H670 V70"/></circle>
+<g class="dn" style="--d:1.6s;--k:#a16207"><use href="#i-message-square" x="522" y="62" width="16" height="16" class="ico"/></g><text class="sub dl" style="--d:1.7s" x="530" y="50" text-anchor="middle">new message</text>
+<g class="dn tint" style="--d:1.9s;--k:#1c1a24"><rect x="555" y="152" width="100" height="36" rx="9"/><use href="#i-inbox" x="561" y="160" width="12" height="12" class="ico"/><text x="605" y="175" text-anchor="middle" style="font-size:12.5px">folded in</text></g>
+<g class="dn" style="--d:2s;--k:#0f766e"><use href="#i-send" x="662" y="62" width="16" height="16" class="ico"/></g><text class="sub dl" style="--d:2.1s" x="670" y="50" text-anchor="middle">reply</text>
+<g class="pki" style="--k:#a16207"><use href="#i-send" x="-7" y="-7" width="14" height="14" class="ico"/><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M120 70 V170 H290 V270 M290 270 V170 H470 H670 V70"/></g>
 </svg>
 </div>
 

@@ -71,4 +71,5 @@ The post reads as words with a few dense pictures, not a picture book. Budget: *
 - [ ] A proof is present when the chapter makes a claim: numbers, a chart, a table or status pills
 - [ ] Frontmatter `verdict` matches the chapter's lesson
 - [ ] No file paths, script names, config keys or repo links
+- [ ] Icons come from the blog sprite as SVG, never emoji
 - [ ] No internal hostnames, device names, tenant names or private endpoints

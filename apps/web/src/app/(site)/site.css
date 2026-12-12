@@ -292,6 +292,16 @@ a.row-link:hover > * { transform: translateX(0.75rem); }
 .prose .diagram a { text-decoration: none; }
 .diagram { -webkit-overflow-scrolling: touch; }
 .diagram .box { fill: none; stroke: var(--k, var(--ink-2)); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.diagram .dn { color: var(--k, var(--ink)); }
+.diagram .dn.solid { color: #fff; }
+.diagram .dn.bad { color: var(--b4); }
+.diagram .ico { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.diagram .ico.fill { fill: currentColor; stroke: none; }
+.diagram .pki { color: var(--k, var(--acc)); opacity: 0; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .diagram[data-in] .pki { opacity: 1; transition: opacity 0.4s 1.6s; }
+}
+@media (prefers-reduced-motion: reduce) { .diagram .pki { display: none; } }
 .diagram text.tag { fill: var(--k, var(--ink-2)); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 .diagram .bar-state rect { fill: color-mix(in oklab, var(--ink) 5%, var(--paper-hi)); stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 6 5; }
 @keyframes forgetcycle { 0%, 35% { opacity: 1; } 50%, 85% { opacity: 0.12; } 100% { opacity: 1; } }

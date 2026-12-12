@@ -75,6 +75,17 @@ One row per category, one column per model, `--r` from 0 to 1 sets the intensity
 </div>
 ```
 
+## Icons and icon packets
+
+The post page renders a hidden sprite (`src/components/blog-icons.tsx`) with the blog's icon set. Reference an icon with `<use href="#i-name" x="..." y="..." width="16" height="16" class="ico"/>`:
+
+- `ico` is a stroked UI glyph; it takes its colour from the surrounding `.dn` node (which sets `color` from `--k`) or from an inline `style="color:#a16207"`.
+- `ico fill` is for a filled brand mark (Raspberry Pi, Gmail, Notion, GitHub, Python, JavaScript).
+- A node with an icon should leave room for it: put the icon at the top-left and start the text after it, or centre the icon above the title.
+- For a moving icon, wrap it in `<g class="pki" style="--k:#a16207">` with an `<animateMotion>` on the group. `pki` fades in after the diagram enters and is hidden under reduced motion. Use one or two per diagram.
+- Available ids include `i-bot`, `i-user`, `i-door-open`, `i-server`, `i-laptop`, `i-cloud`, `i-smartphone`, `i-raspberrypi`, `i-key`, `i-lock`, `i-database`, `i-file-text`, `i-brain`, `i-wrench`, `i-workflow`, `i-terminal`, `i-shield`, `i-flask-conical`, `i-gauge`, `i-layers`, `i-globe`, `i-send`, `i-radio`, `i-inbox`, `i-refresh-cw`, `i-trash-2`, `i-check`, `i-x`, `i-alarm-clock`, `i-eye`, `i-square`, `i-python`, `i-javascript`, `i-gmail`, `i-notion`, `i-github`, plus the other symbols in the sprite.
+- Never use emoji as an icon. Every icon is a real SVG from the set, matching the site's stroke weight.
+
 ## Pills and tables
 
 `<span class="pill good">`, `pill bad`, `pill warn` for status. Markdown tables carry structured comparisons; keep the first column bold and the row count small. Tables are proof, not filler.
