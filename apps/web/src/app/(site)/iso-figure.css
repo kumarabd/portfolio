@@ -1,0 +1,18 @@
+/* Isometric figures in posts (built by scripts/figures). The kit's styles are in iso.css;
+   these fit its light plate to the site's paper and type. */
+.prose .iso-figure { margin: 0 0 1.8rem; --anatomy-sans: var(--font-body-face, system-ui), system-ui, sans-serif; --anatomy-card: var(--paper-hi, #fffdf8); }
+.prose .iso-plate { border-radius: 16px; box-shadow: 0 0 0 1px var(--rule, rgb(28 26 36 / 0.14)); padding: 46px 18px 44px; overflow: hidden; }
+.prose .iso-legend { font-size: 0.8rem; }
+.prose .iso-swatch { width: 16px; height: 10px; }
+.iso-figure .fx-reads { display: grid; justify-items: end; }
+.iso-figure .fx-reads > span { grid-area: 1 / 1; }
+.iso-figure .fx-read { opacity: 0; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .iso-figure[data-in] .fx-still { opacity: 0; }
+}
+@media (max-width: 560px) {
+  .prose .iso-plate { padding: 40px 6px 56px; }
+  .prose .iso-plate .iso-svg { width: 116%; margin-left: -8%; }
+  .iso-plate-corner[data-corner="readout"] { left: 0; }
+  .iso-figure .fx-reads { justify-items: start; }
+}

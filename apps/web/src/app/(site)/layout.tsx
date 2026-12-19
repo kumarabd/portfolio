@@ -1,5 +1,7 @@
 import { Figtree, Fraunces, JetBrains_Mono } from "next/font/google";
 import "./site.css";
+import "../../../scripts/figures/kit/iso.css";
+import "./iso-figure.css";
 
 const display = Fraunces({ subsets: ["latin"], axes: ["opsz", "SOFT"], variable: "--font-display-face" });
 const body = Figtree({ subsets: ["latin"], variable: "--font-body-face" });

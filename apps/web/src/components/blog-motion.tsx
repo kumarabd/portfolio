@@ -5,7 +5,7 @@ import { useEffect } from "react";
 /** Marks diagrams, charts and timelines as seen when they scroll into view, so their CSS entrance plays once. */
 export function BlogMotion() {
   useEffect(() => {
-    const els = document.querySelectorAll<HTMLElement>(".prose .diagram, .prose .chart, .prose .stats, .prose .timeline, .prose .reveal, .prose .heat");
+    const els = document.querySelectorAll<HTMLElement>(".prose .diagram, .prose .chart, .prose .stats, .prose .timeline, .prose .reveal, .prose .heat, .prose .iso-figure");
     if (!("IntersectionObserver" in window)) {
       els.forEach((e) => e.setAttribute("data-in", ""));
       return;
