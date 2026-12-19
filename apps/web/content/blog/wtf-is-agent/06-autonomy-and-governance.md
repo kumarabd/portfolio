@@ -7,34 +7,6 @@ date: 2026-08-07
 
 An autonomous agent has to do three things a chatbot never does. **Start on its own**, because nobody typed anything. **Ask**, because some actions need a person. **Stop**, because it must not run forever or spend without limit. Waking took three designs. Asking and stopping took one each.
 
-<div class="stats">
-<div><b>3</b><span>designs for waking before one small one stuck</span></div>
-<div><b>1</b><span>pause primitive for questions, choices and approvals</span></div>
-<div><b>1 <small>h</small></b><span>how long a question waits before it is cancelled</span></div>
-<div><b>Clean</b><span>every stop ends with a partial result, not a crash</span></div>
-</div>
-
-## Waking, three times
-
-My first design was **Intentions**. Every request became a workflow, and the workflow's own state was the record. It failed four ways. Recurring requests were schedules, not workflows, so every operation had two code paths. Conditions were expensive to evaluate, and the one I built never fired. Identity was a guess from free text. And most of it duplicated tools the agent already had.
-
-The second design deleted everything except the wake. A reminder became a schedule that signals the agent. That was smaller, but the harness still held wake and watch tools, and the agent's reminders lived next to it.
-
-The third design moved the reminders out into a separate planning service. The harness lost its watch tools, and a wake became a message from the agent to itself: "This is your own task, set to come due now."
-
-The question that cleared it up was **who acts at the future moment**.
-
-| The person asked for | Who runs at that time | So I use |
-|---|---|---|
-| "Remind me to pay bills on the 1st" | An external system | That system's own tool |
-| "Tell me when this price drops below $100" | An external system watching its own data | The same |
-| "Every Sunday, review my week and tell me what to change" | **The agent's own reasoning** | A wake |
-| "Check on this in three days and decide if it still matters" | **The agent's own reasoning** | A wake |
-
-No outside system can wake *your* agent. That is the whole gap. The rule I wrote into the prompt:
-
-> If an external system should act at T, use that system's tool. If the agent should think at T, arm a wake. If the agent should think when something changes, arm a watch.
-
 <div class="diagram">
 <div class="cap">Three ways in, three guards <small>A person, a clock or a change can start a turn. The turn can pause to ask, is bounded by a budget, and always stops cleanly.</small></div>
 <svg viewBox="0 0 760 330" role="img" aria-label="A person's message, a wake at a set time, and a watch on a change all start the agent's turn. Three guards sit under it: ask, budget and clean stop. The turn acts through tools or tells the person.">
@@ -58,6 +30,34 @@ No outside system can wake *your* agent. That is the whole gap. The rule I wrote
 <g class="pki" style="--k:#a16207"><use href="#i-eye" x="-7" y="-7" width="14" height="14" class="ico"/><animateMotion dur="4.4s" begin="-2.2s" repeatCount="indefinite" path="M180 238 C250 238 250 150 310 150 L395 150 L480 150 H590"/></g>
 </svg>
 </div>
+
+<div class="stats">
+<div><b>3</b><span>designs for waking before one small one stuck</span></div>
+<div><b>1</b><span>pause primitive for questions, choices and approvals</span></div>
+<div><b>1 <small>h</small></b><span>how long a question waits before it is cancelled</span></div>
+<div><b>Clean</b><span>every stop ends with a partial result, not a crash</span></div>
+</div>
+
+## Waking, three times
+
+My first design was **Intentions**. Every request became a workflow, and the workflow's own state was the record. It failed four ways. Recurring requests were schedules, not workflows, so every operation had two code paths. Conditions were expensive to evaluate, and the one I built never fired. Identity was a guess from free text. And most of it duplicated tools the agent already had.
+
+The second design deleted everything except the wake. A reminder became a schedule that signals the agent. That was smaller, but the harness still held wake and watch tools, and the agent's reminders lived next to it.
+
+The third design moved the reminders out into a separate planning service. The harness lost its watch tools, and a wake became a message from the agent to itself: "This is your own task, set to come due now."
+
+The question that cleared it up was **who acts at the future moment**. Its three answers are the three ways in at the top of this post.
+
+| The person asked for | Who runs at that time | So I use |
+|---|---|---|
+| "Remind me to pay bills on the 1st" | An external system | That system's own tool |
+| "Tell me when this price drops below $100" | An external system watching its own data | The same |
+| "Every Sunday, review my week and tell me what to change" | **The agent's own reasoning** | A wake |
+| "Check on this in three days and decide if it still matters" | **The agent's own reasoning** | A wake |
+
+No outside system can wake *your* agent. That is the whole gap. The rule I wrote into the prompt:
+
+> If an external system should act at T, use that system's tool. If the agent should think at T, arm a wake. If the agent should think when something changes, arm a watch.
 
 ## Asking
 

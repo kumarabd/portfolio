@@ -44,6 +44,7 @@ Explainer posts (the AI basics appendix) are the exception: they explain one ide
 
 The post reads as words with a few dense pictures, not a picture book. Budget: **at most three diagrams or charts per post** — the scene, the turn, and the proof. A stats strip and tables are supporting summaries and do not count. Every visual must replace prose; if it only decorates, remove it.
 
+- The overview visual goes in the opening: after the scene paragraphs, before the stats strip and the first `##`, so the reader sees the shape of the whole chapter before diving in. A later section that explains it refers back to "the picture at the top" instead of repeating it.
 - The hero visual is the moment the chapter turns: a request travelling, a key moving, a node going offline, a system moving. Its caption states the point in one line (`<div class="cap">Title <small>so what</small></div>`).
 - Animate only what carries meaning: connections draw, packets move, a failure ring pulses, a label swaps as a system moves. The CSS already respects reduced motion; never add motion that survives only as decoration.
 - A chart is for comparison along one axis, a table for structured facts, a timeline only when the sequence itself is the argument. Never present the same data twice in two formats.
@@ -62,6 +63,7 @@ The post reads as words with a few dense pictures, not a picture book. Budget: *
 ## Before publishing
 
 - [ ] The post opens on a concrete scene or question
+- [ ] The overview diagram sits in the opening, before the first section
 - [ ] The attempt, the turn and the lesson are all present
 - [ ] A reader can retell the chapter as a story
 - [ ] The chapter advances the series arc; every movement is not forced into every post

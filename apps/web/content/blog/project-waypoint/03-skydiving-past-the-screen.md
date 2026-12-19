@@ -11,22 +11,6 @@ I spent the week watching the demos, and one thing kept bothering me. Every one 
 
 Waypoint is one door, **Tower**, in front of everything you own, and a doorman, **Pilot**, on each machine holding its keys. The [last post](/blog/project-waypoint/the-pi-in-the-kitchen) got a Raspberry Pi through that door on first boot. This post asks what the door is for if the thing behind it is not a server but a phone, a drone or a light switch.
 
-## What a screen agent gets right
-
-Skydive and Freefall share a shape. Stream the screen and the voice in, plan, check each action, act with the mouse and keyboard, look again. Freefall lays it out plainly: a planner model writes one command per line, a fast decision model answers small questions like "is this risky?", and a safety gate asks before anything that sends, deletes, pays or types a password.
-
-That shape is right for one computer, and the gate is the part I would copy first. It also confirms something I have been circling for three posts. People do not want to configure an agent. They want to say what they want and watch it happen.
-
-But a screen agent reaches a device through its least precise interface. A button is a picture of an action. When the action exists as an API, driving the picture is slower and more fragile than calling it. And most devices around a person have no picture to drive at all.
-
-## A Pilot on everything
-
-So I sketched Waypoint with that as the goal. Most of the pieces are already in the design. Pilot lives on one machine, turns what is there into tools and holds the keys. Tower is the one door in front of every Pilot, routes by name and holds no keys. Two things change.
-
-**Pilot becomes a daemon on every OS.** Not only a cluster, a cloud box and a Pi, but a Mac, a Windows laptop, an Android phone, and a small box beside the home hub that speaks for the things that cannot run anything themselves.
-
-**Tower carries a request, not only a tool call.** A request can arrive as speech, as typing or as a single switch press, and the answer goes back the same way.
-
 <div class="diagram">
 <div class="cap">One door, any medium, every device <small>A request reaches Tower as speech, text or a switch press. Tower routes it by name to the Pilot that owns it, and the answer comes back the same way. Live video and voice do not pass through Tower; they run directly between the two ends.</small></div>
 <svg viewBox="0 0 760 430" role="img" aria-label="On the left, a person asks in any medium: voice, text, or a switch, glance or gesture. Each request goes to Tower, the front door, which routes it by name to one of five Pilots: on a phone for maps and messages, on a laptop for apps and its screen, on a home hub for lights, speaker and vacuum, on a 3D printer for its print queue, and on a drone for its flight controller and camera. Each Pilot holds its own keys. A request travels from the voice chip through Tower to the phone, and a result travels back. A dashed line runs directly from the drone to the person, outside Tower: a live video stream over WebRTC.">
@@ -58,6 +42,22 @@ So I sketched Waypoint with that as the goal. Most of the pieces are already in 
 <g class="pki" style="--k:#a16207"><use href="#i-eye" x="-7" y="-7" width="14" height="14" class="ico"/><animateMotion dur="5s" begin="-1s" repeatCount="indefinite" path="M540 366 C520 418 150 420 95 240"/></g>
 </svg>
 </div>
+
+## What a screen agent gets right
+
+Skydive and Freefall share a shape. Stream the screen and the voice in, plan, check each action, act with the mouse and keyboard, look again. Freefall lays it out plainly: a planner model writes one command per line, a fast decision model answers small questions like "is this risky?", and a safety gate asks before anything that sends, deletes, pays or types a password.
+
+That shape is right for one computer, and the gate is the part I would copy first. It also confirms something I have been circling for three posts. People do not want to configure an agent. They want to say what they want and watch it happen.
+
+But a screen agent reaches a device through its least precise interface. A button is a picture of an action. When the action exists as an API, driving the picture is slower and more fragile than calling it. And most devices around a person have no picture to drive at all.
+
+## A Pilot on everything
+
+So I sketched Waypoint with that as the goal. Most of the pieces are already in the design. Pilot lives on one machine, turns what is there into tools and holds the keys. Tower is the one door in front of every Pilot, routes by name and holds no keys. Two things change.
+
+**Pilot becomes a daemon on every OS.** Not only a cluster, a cloud box and a Pi, but a Mac, a Windows laptop, an Android phone, and a small box beside the home hub that speaks for the things that cannot run anything themselves.
+
+**Tower carries a request, not only a tool call.** A request can arrive as speech, as typing or as a single switch press, and the answer goes back the same way.
 
 Each Pilot reaches its device the way the device already wants to be reached. These are the examples I keep coming back to. None of them is built.
 

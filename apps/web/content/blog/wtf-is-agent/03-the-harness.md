@@ -7,21 +7,6 @@ date: 2026-08-14
 
 The harness is everything between "a message arrives" and "the reply is delivered": the loop that calls the model, runs its tools, folds in new input, stops, and survives a crash on the way. I did not invent the loop. I started from an existing open-source agent and changed where it runs.
 
-<div class="stats">
-<div><b>1</b><span>active turn per conversation, by construction</span></div>
-<div><b>4</b><span>helper layers deleted: classifier lanes, routing, planning, session modes</span></div>
-<div><b>2</b><span>layers: a long-lived guard and a short-lived turn</span></div>
-<div><b>1</b><span>unit of delegated work: the task</span></div>
-</div>
-
-## The loop I started with
-
-The agent I started from had a good loop and good tools. The problem was where the loop lived: inside the chat process, with conversation state serialized through one local file. Three failures followed from that.
-
-A crash lost the task. One process held the only copy of the conversation guard. And every write went through one file, so two things could not safely happen at once. I could have patched around each one. I moved the loop instead.
-
-## Moving it out
-
 <div class="diagram">
 <div class="cap">One turn, in time <small>A tool call starts, the process dies, the turn resumes where it was. A new message arrives mid-turn and is folded in at the next safe point.</small></div>
 <svg viewBox="0 0 760 300" role="img" aria-label="Timeline across person, harness and tools: a message starts a turn, the model calls a tool, the process crashes and resumes without repeating the call, a second message is folded in, and the reply is delivered.">
@@ -44,6 +29,21 @@ A crash lost the task. One process held the only copy of the conversation guard.
 <g class="pki" style="--k:#a16207"><use href="#i-send" x="-7" y="-7" width="14" height="14" class="ico"/><animateMotion dur="5s" begin="0s" repeatCount="indefinite" path="M120 70 V170 H290 V270 M290 270 V170 H470 H670 V70"/></g>
 </svg>
 </div>
+
+<div class="stats">
+<div><b>1</b><span>active turn per conversation, by construction</span></div>
+<div><b>4</b><span>helper layers deleted: classifier lanes, routing, planning, session modes</span></div>
+<div><b>2</b><span>layers: a long-lived guard and a short-lived turn</span></div>
+<div><b>1</b><span>unit of delegated work: the task</span></div>
+</div>
+
+## The loop I started with
+
+The agent I started from had a good loop and good tools. The problem was where the loop lived: inside the chat process, with conversation state serialized through one local file. Three failures followed from that.
+
+A crash lost the task. One process held the only copy of the conversation guard. And every write went through one file, so two things could not safely happen at once. I could have patched around each one. I moved the loop instead.
+
+## Moving it out
 
 The harness is two layers. A long-lived guard per conversation holds only a pointer to the running turn. A short-lived turn is a durable workflow: it calls the model, runs tools, and records every step, so a crash resumes where it was and finished work is not replayed. A new message is forwarded into the running turn or starts one, with no in-memory lock.
 

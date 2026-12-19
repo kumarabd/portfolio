@@ -7,6 +7,25 @@ date: 2026-08-23
 
 A model only knows what is in its prompt on this call. Everything the agent does well or badly follows from what I put there. **Context** is the working memory of one conversation. **Skills** are the procedures it can follow. Both are about spending a small window wisely.
 
+<div class="diagram">
+<div class="cap">The prompt is a view over everything <small>Everything said is kept. The prompt shows summaries of old turns, this turn in full, and references to big results. The gauge shows when it compacts.</small></div>
+<svg viewBox="0 0 760 330" role="img" aria-label="The prompt is built from a standing guide and skill, recalled memory, summaries of older turns, the current turn verbatim and tool results as references. A gauge shows soft compaction at fifty percent and hard compaction at eighty-five percent. Everything said is kept in an immutable store.">
+<g class="dl" style="--d:.1s"><text class="tag" x="40" y="22" style="--k:#4338ca">The prompt</text></g>
+<g class="dn tint" style="--d:.2s;--k:#4338ca"><rect x="40" y="34" width="260" height="38" rx="9"/><use href="#i-file-text" x="48" y="42" width="12" height="12" class="ico"/><text x="170" y="58" text-anchor="middle" style="font-size:12.5px">Standing guide · pinned skill</text></g>
+<g class="dn tint" style="--d:.3s;--k:#0f766e"><rect x="40" y="78" width="260" height="38" rx="9"/><use href="#i-brain" x="48" y="86" width="12" height="12" class="ico"/><text x="170" y="102" text-anchor="middle" style="font-size:12.5px">Recalled memory</text></g>
+<g class="dn tint" style="--d:.4s;--k:#6b6677"><rect x="40" y="122" width="260" height="64" rx="9"/><use href="#i-layers" x="48" y="130" width="12" height="12" class="ico"/><text x="170" y="150" text-anchor="middle" style="font-size:12.5px">Summaries of older turns</text><text class="sub" x="170" y="168" text-anchor="middle">a tree: summaries of summaries</text></g>
+<g class="dn solid" style="--d:.5s"><rect x="40" y="192" width="260" height="62" rx="9"/><use href="#i-message-square" x="48" y="202" width="12" height="12" class="ico"/><text x="170" y="228" text-anchor="middle" style="font-size:12.5px">This turn, verbatim</text></g>
+<g class="dn tint" style="--d:.6s;--k:#be185d"><rect x="40" y="260" width="260" height="38" rx="9"/><use href="#i-file-text" x="48" y="268" width="12" height="12" class="ico"/><text x="170" y="284" text-anchor="middle" style="font-size:12.5px">Big results: head, tail, file link</text></g>
+<rect x="340" y="34" width="22" height="264" rx="8" style="fill:#1c1a2412;stroke:var(--rule)"/>
+<rect class="gfill" style="--d:.9s;fill:#a16207" x="340" y="148" width="22" height="150" rx="8"/>
+<path class="de" pathLength="1" style="--d:1.4s;--k:#a16207" d="M340 166 H374"/><path class="de" pathLength="1" style="--d:1.5s;--k:#be185d" d="M340 72 H374"/>
+<text class="sub dl" style="--d:1.5s" x="380" y="160">soft 50%: summarise in the background</text><text class="sub dl" style="--d:1.6s" x="380" y="76">hard 85%: stop and compact</text>
+<g class="dn" style="--d:1s;--k:#6b6677"><rect x="540" y="190" width="200" height="110" rx="14" stroke-dasharray="6 5"/><use href="#i-database" x="556" y="200" width="12" height="12" class="ico"/><text class="tag" x="574" y="212" style="--k:#6b6677">Immutable store</text><text x="640" y="246" text-anchor="middle" style="font-size:13px">every message and result</text><text class="sub" x="640" y="266" text-anchor="middle">never edited, never deleted</text><text class="sub" x="640" y="284" text-anchor="middle">the prompt is a view over this</text></g>
+<path class="de dash" style="--d:1.7s;--k:#6b6677" d="M540 246 C450 246 390 232 300 224"/>
+<g class="pki" style="--k:#6b6677"><use href="#i-file-text" x="-7" y="-7" width="14" height="14" class="ico"/><animateMotion dur="3.4s" begin="0s" repeatCount="indefinite" path="M540 246 C450 246 390 232 300 224"/></g>
+</svg>
+</div>
+
 <div class="stats">
 <div><b>22 vs 4</b><span>model steps for one planning task: observed, and what a script should need</span></div>
 <div><b>0–5%</b><span>of that task's wall time was tool execution</span></div>
@@ -30,25 +49,6 @@ One planning task took 570 seconds. When I read the trace, the model had taken 2
 ## The prompt is a view
 
 The other half was space. The conversation outgrows the window, big tool results crowd out the request, and deleting old messages loses what happened. I stopped treating the prompt as a copy of the conversation and made it a derived view over everything that was said.
-
-<div class="diagram">
-<div class="cap">The prompt is a view over everything <small>Everything said is kept. The prompt shows summaries of old turns, this turn in full, and references to big results. The gauge shows when it compacts.</small></div>
-<svg viewBox="0 0 760 330" role="img" aria-label="The prompt is built from a standing guide and skill, recalled memory, summaries of older turns, the current turn verbatim and tool results as references. A gauge shows soft compaction at fifty percent and hard compaction at eighty-five percent. Everything said is kept in an immutable store.">
-<g class="dl" style="--d:.1s"><text class="tag" x="40" y="22" style="--k:#4338ca">The prompt</text></g>
-<g class="dn tint" style="--d:.2s;--k:#4338ca"><rect x="40" y="34" width="260" height="38" rx="9"/><use href="#i-file-text" x="48" y="42" width="12" height="12" class="ico"/><text x="170" y="58" text-anchor="middle" style="font-size:12.5px">Standing guide · pinned skill</text></g>
-<g class="dn tint" style="--d:.3s;--k:#0f766e"><rect x="40" y="78" width="260" height="38" rx="9"/><use href="#i-brain" x="48" y="86" width="12" height="12" class="ico"/><text x="170" y="102" text-anchor="middle" style="font-size:12.5px">Recalled memory</text></g>
-<g class="dn tint" style="--d:.4s;--k:#6b6677"><rect x="40" y="122" width="260" height="64" rx="9"/><use href="#i-layers" x="48" y="130" width="12" height="12" class="ico"/><text x="170" y="150" text-anchor="middle" style="font-size:12.5px">Summaries of older turns</text><text class="sub" x="170" y="168" text-anchor="middle">a tree: summaries of summaries</text></g>
-<g class="dn solid" style="--d:.5s"><rect x="40" y="192" width="260" height="62" rx="9"/><use href="#i-message-square" x="48" y="202" width="12" height="12" class="ico"/><text x="170" y="228" text-anchor="middle" style="font-size:12.5px">This turn, verbatim</text></g>
-<g class="dn tint" style="--d:.6s;--k:#be185d"><rect x="40" y="260" width="260" height="38" rx="9"/><use href="#i-file-text" x="48" y="268" width="12" height="12" class="ico"/><text x="170" y="284" text-anchor="middle" style="font-size:12.5px">Big results: head, tail, file link</text></g>
-<rect x="340" y="34" width="22" height="264" rx="8" style="fill:#1c1a2412;stroke:var(--rule)"/>
-<rect class="gfill" style="--d:.9s;fill:#a16207" x="340" y="148" width="22" height="150" rx="8"/>
-<path class="de" pathLength="1" style="--d:1.4s;--k:#a16207" d="M340 166 H374"/><path class="de" pathLength="1" style="--d:1.5s;--k:#be185d" d="M340 72 H374"/>
-<text class="sub dl" style="--d:1.5s" x="380" y="160">soft 50%: summarise in the background</text><text class="sub dl" style="--d:1.6s" x="380" y="76">hard 85%: stop and compact</text>
-<g class="dn" style="--d:1s;--k:#6b6677"><rect x="540" y="190" width="200" height="110" rx="14" stroke-dasharray="6 5"/><use href="#i-database" x="556" y="200" width="12" height="12" class="ico"/><text class="tag" x="574" y="212" style="--k:#6b6677">Immutable store</text><text x="640" y="246" text-anchor="middle" style="font-size:13px">every message and result</text><text class="sub" x="640" y="266" text-anchor="middle">never edited, never deleted</text><text class="sub" x="640" y="284" text-anchor="middle">the prompt is a view over this</text></g>
-<path class="de dash" style="--d:1.7s;--k:#6b6677" d="M540 246 C450 246 390 232 300 224"/>
-<g class="pki" style="--k:#6b6677"><use href="#i-file-text" x="-7" y="-7" width="14" height="14" class="ico"/><animateMotion dur="3.4s" begin="0s" repeatCount="indefinite" path="M540 246 C450 246 390 232 300 224"/></g>
-</svg>
-</div>
 
 | Decision | Why |
 |---|---|

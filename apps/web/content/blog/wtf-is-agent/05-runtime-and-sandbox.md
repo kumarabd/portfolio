@@ -9,6 +9,26 @@ Once the model writes code, that code has to run somewhere. The tempting answer 
 
 I built three versions of the answer in one day. The first was the dangerous one, the second was safe and too heavy, and the third is the one I kept.
 
+<div class="diagram">
+<div class="cap">Code runs in a box with no network and no keys <small>A tool call leaves the box over one socket to the harness, which applies the approval rule and holds the access. The browser lives in a separate box with internet and no data.</small></div>
+<svg viewBox="0 0 760 340" role="img" aria-label="The harness sends a program to a sandbox with no network and no secrets, containing the runtime. A tool call goes back to the harness, which applies approvals and calls Pilot. A separate browser sandbox has internet but no data.">
+<path class="de" pathLength="1" style="--d:.8s;--k:#be185d" d="M250 120 H340"/>
+<path class="de" pathLength="1" style="--d:.9s;--k:#be185d" d="M340 160 H250"/>
+<path class="de" pathLength="1" style="--d:1.1s;--k:#4338ca" d="M145 80 V26 H675 V58"/>
+<g class="dn solid" style="--d:.1s"><rect x="40" y="80" width="210" height="160" rx="16"/><use href="#i-workflow" x="54" y="92" width="16" height="16" class="ico"/><text x="145" y="132" text-anchor="middle" style="font-size:16px">Harness</text><text class="sub" x="145" y="154" text-anchor="middle" style="fill:#d8d4e4">holds the access</text><text class="sub" x="145" y="172" text-anchor="middle" style="fill:#d8d4e4">applies approvals</text><text class="sub" x="145" y="190" text-anchor="middle" style="fill:#d8d4e4">answers tool calls</text></g>
+<g class="dl" style="--d:.4s"><rect class="box" style="--k:#be185d" x="340" y="40" width="250" height="190" rx="18"/><use href="#i-shield" x="356" y="48" width="12" height="12" class="ico" style="color:#be185d"/><text class="tag" style="--k:#be185d" x="372" y="60">Sandbox</text></g>
+<g class="dn tint" style="--d:.7s;--k:#be185d"><rect x="360" y="76" width="210" height="46" rx="10"/><use href="#i-terminal" x="368" y="86" width="12" height="12" class="ico"/><text x="465" y="97" text-anchor="middle" style="font-size:12.5px">Embedded interpreter</text><text class="sub" x="465" y="113" text-anchor="middle">model's code · under 1 ms</text></g>
+<g class="dn tint" style="--d:.8s;--k:#be185d"><rect x="360" y="128" width="210" height="46" rx="10"/><use href="#i-python" x="368" y="136" width="14" height="14" class="ico fill"/><text x="475" y="149" text-anchor="middle" style="font-size:12.5px">Full Python on WebAssembly</text><text class="sub" x="475" y="165" text-anchor="middle">skill scripts · about 34 ms</text></g>
+<g class="dn tint" style="--d:.9s;--k:#be185d"><rect x="360" y="180" width="210" height="40" rx="10"/><use href="#i-javascript" x="368" y="188" width="14" height="14" class="ico fill"/><text x="475" y="205" text-anchor="middle" style="font-size:12.5px">JavaScript on WebAssembly</text></g>
+<use href="#i-lock" x="356" y="244" width="11" height="11" class="ico" style="color:#be185d"/><text class="sub dl" style="--d:1.2s" x="376" y="252" text-anchor="start">no network · no secrets · only mounted files</text>
+<g class="dn tint" style="--d:1.2s;--k:#4338ca"><rect x="615" y="58" width="120" height="52" rx="12"/><use href="#i-lock" x="627" y="70" width="14" height="14" class="ico"/><text x="675" y="81" text-anchor="middle">Pilot</text><text class="sub" x="675" y="98" text-anchor="middle">holds the logins</text></g>
+<g class="dl" style="--d:1.4s"><rect class="box" style="--k:#6b6677" x="340" y="276" width="250" height="52" rx="14"/><use href="#i-globe" x="356" y="288" width="12" height="12" class="ico" style="color:#6b6677"/><text class="tag" style="--k:#6b6677" x="374" y="296">Separate sandbox</text><text class="sub" x="356" y="316">browser: internet, no data, parses hostile pages</text></g>
+<text class="sub dl" style="--d:1.3s" x="295" y="112" text-anchor="middle">program</text><text class="sub dl" style="--d:1.3s" x="295" y="178" text-anchor="middle">tool call</text><text class="sub dl" style="--d:1.4s" x="410" y="20" text-anchor="middle">approved, then attached to the login</text>
+<g class="pki" style="--k:#be185d"><use href="#i-send" x="-7" y="-7" width="14" height="14" class="ico"/><animateMotion dur="4s" begin="0s" repeatCount="indefinite" path="M250 120 H340 L465 99"/></g>
+<g class="pki" style="--k:#4338ca"><use href="#i-key" x="-7" y="-7" width="14" height="14" class="ico"/><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M340 160 H145 V26 H675 V58"/></g>
+</svg>
+</div>
+
 <div class="stats">
 <div><b>~3 <small>s</small></b><span>to boot a microVM per session, measured on my server</span></div>
 <div><b>34 <small>ms</small></b><span>to run real Python on WebAssembly, warm</span></div>
@@ -29,26 +49,6 @@ The second version put everything the agent runs into a sandbox that boots on de
 It was safe, and it was the wrong price for most of the code. A three-second VM for a pure function is a machine heavier than the job.
 
 ## The third design: one interface, light engines
-
-<div class="diagram">
-<div class="cap">Code runs in a box with no network and no keys <small>A tool call leaves the box over one socket to the harness, which applies the approval rule and holds the access. The browser lives in a separate box with internet and no data.</small></div>
-<svg viewBox="0 0 760 340" role="img" aria-label="The harness sends a program to a sandbox with no network and no secrets, containing the runtime. A tool call goes back to the harness, which applies approvals and calls Pilot. A separate browser sandbox has internet but no data.">
-<path class="de" pathLength="1" style="--d:.8s;--k:#be185d" d="M250 120 H340"/>
-<path class="de" pathLength="1" style="--d:.9s;--k:#be185d" d="M340 160 H250"/>
-<path class="de" pathLength="1" style="--d:1.1s;--k:#4338ca" d="M145 80 V26 H675 V58"/>
-<g class="dn solid" style="--d:.1s"><rect x="40" y="80" width="210" height="160" rx="16"/><use href="#i-workflow" x="54" y="92" width="16" height="16" class="ico"/><text x="145" y="132" text-anchor="middle" style="font-size:16px">Harness</text><text class="sub" x="145" y="154" text-anchor="middle" style="fill:#d8d4e4">holds the access</text><text class="sub" x="145" y="172" text-anchor="middle" style="fill:#d8d4e4">applies approvals</text><text class="sub" x="145" y="190" text-anchor="middle" style="fill:#d8d4e4">answers tool calls</text></g>
-<g class="dl" style="--d:.4s"><rect class="box" style="--k:#be185d" x="340" y="40" width="250" height="190" rx="18"/><use href="#i-shield" x="356" y="48" width="12" height="12" class="ico" style="color:#be185d"/><text class="tag" style="--k:#be185d" x="372" y="60">Sandbox</text></g>
-<g class="dn tint" style="--d:.7s;--k:#be185d"><rect x="360" y="76" width="210" height="46" rx="10"/><use href="#i-terminal" x="368" y="86" width="12" height="12" class="ico"/><text x="465" y="97" text-anchor="middle" style="font-size:12.5px">Embedded interpreter</text><text class="sub" x="465" y="113" text-anchor="middle">model's code · under 1 ms</text></g>
-<g class="dn tint" style="--d:.8s;--k:#be185d"><rect x="360" y="128" width="210" height="46" rx="10"/><use href="#i-python" x="368" y="136" width="14" height="14" class="ico fill"/><text x="475" y="149" text-anchor="middle" style="font-size:12.5px">Full Python on WebAssembly</text><text class="sub" x="475" y="165" text-anchor="middle">skill scripts · about 34 ms</text></g>
-<g class="dn tint" style="--d:.9s;--k:#be185d"><rect x="360" y="180" width="210" height="40" rx="10"/><use href="#i-javascript" x="368" y="188" width="14" height="14" class="ico fill"/><text x="475" y="205" text-anchor="middle" style="font-size:12.5px">JavaScript on WebAssembly</text></g>
-<use href="#i-lock" x="356" y="244" width="11" height="11" class="ico" style="color:#be185d"/><text class="sub dl" style="--d:1.2s" x="376" y="252" text-anchor="start">no network · no secrets · only mounted files</text>
-<g class="dn tint" style="--d:1.2s;--k:#4338ca"><rect x="615" y="58" width="120" height="52" rx="12"/><use href="#i-lock" x="627" y="70" width="14" height="14" class="ico"/><text x="675" y="81" text-anchor="middle">Pilot</text><text class="sub" x="675" y="98" text-anchor="middle">holds the logins</text></g>
-<g class="dl" style="--d:1.4s"><rect class="box" style="--k:#6b6677" x="340" y="276" width="250" height="52" rx="14"/><use href="#i-globe" x="356" y="288" width="12" height="12" class="ico" style="color:#6b6677"/><text class="tag" style="--k:#6b6677" x="374" y="296">Separate sandbox</text><text class="sub" x="356" y="316">browser: internet, no data, parses hostile pages</text></g>
-<text class="sub dl" style="--d:1.3s" x="295" y="112" text-anchor="middle">program</text><text class="sub dl" style="--d:1.3s" x="295" y="178" text-anchor="middle">tool call</text><text class="sub dl" style="--d:1.4s" x="410" y="20" text-anchor="middle">approved, then attached to the login</text>
-<g class="pki" style="--k:#be185d"><use href="#i-send" x="-7" y="-7" width="14" height="14" class="ico"/><animateMotion dur="4s" begin="0s" repeatCount="indefinite" path="M250 120 H340 L465 99"/></g>
-<g class="pki" style="--k:#4338ca"><use href="#i-key" x="-7" y="-7" width="14" height="14" class="ico"/><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M340 160 H145 V26 H675 V58"/></g>
-</svg>
-</div>
 
 One interface, several light engines. A request names the language, the program, what it may touch and its limits; which engine runs it is not the caller's business. The sandbox has no network and no secrets, so a compromised engine finds an empty room. A tool call goes out over one socket, to the harness, which applies the approval rule and holds the access. The browser gets its own sandbox, because it needs the internet and parses hostile pages.
 

@@ -11,29 +11,6 @@ A language model only produces text. An agent is that model in a loop where it c
 
 This series takes a multi-agent system I built apart one component at a time: what I tried, what I deleted, and what already exists. This post is the map.
 
-<div class="stats">
-<div><b>9</b><span>components around one model</span></div>
-<div><b>3</b><span>components I rebuilt from scratch: memory, waking, execution</span></div>
-<div><b>6</b><span>design rules that survived every rewrite</span></div>
-<div><b>Memory</b><span>the component I started with</span></div>
-</div>
-
-## What the loop needs
-
-A model in a loop can act, but on its own it cannot do any of the things that make acting useful: it forgets between sessions, it can only talk, a crash loses the task, the prompt overflows, one bad program owns the machine, and nothing checks whether its decisions are right.
-
-| Need | Without it | Component |
-|---|---|---|
-| Remember across sessions | It forgets me every morning | Memory |
-| Reach the world | It can only talk | Tools |
-| Survive failure and interruption | A crash loses the task | Harness |
-| Know what to read and how to work | The prompt overflows, or it improvises every time | Context and skills |
-| Run code without trusting it | One bad program owns the machine | Runtime and sandbox |
-| Act without being asked, and stay in bounds | It only reacts, or runs away | Triggers and governance |
-| Be trusted | No way to check it | Evals |
-
-## The map
-
 <div class="diagram">
 <div class="cap">An autonomous agent, as a system <small>Click a component for its post. Knowledge comes in from the top, actions leave on the right, guardrails sit underneath. The moving icons are a request travelling through.</small></div>
 <svg viewBox="0 0 760 440" role="img" aria-label="Conceptual design: people and triggers feed the harness; context, memory and skills inform it; it acts through tools and a runtime inside a sandbox; governance guards it, evals check it, and durable state underlies everything.">
@@ -64,7 +41,30 @@ A model in a loop can act, but on its own it cannot do any of the things that ma
 </svg>
 </div>
 
-Six rules survived every rewrite:
+<div class="stats">
+<div><b>9</b><span>components around one model</span></div>
+<div><b>3</b><span>components I rebuilt from scratch: memory, waking, execution</span></div>
+<div><b>6</b><span>design rules that survived every rewrite</span></div>
+<div><b>Memory</b><span>the component I started with</span></div>
+</div>
+
+## What the loop needs
+
+A model in a loop can act, but on its own it cannot do any of the things that make acting useful: it forgets between sessions, it can only talk, a crash loses the task, the prompt overflows, one bad program owns the machine, and nothing checks whether its decisions are right.
+
+| Need | Without it | Component |
+|---|---|---|
+| Remember across sessions | It forgets me every morning | Memory |
+| Reach the world | It can only talk | Tools |
+| Survive failure and interruption | A crash loses the task | Harness |
+| Know what to read and how to work | The prompt overflows, or it improvises every time | Context and skills |
+| Run code without trusting it | One bad program owns the machine | Runtime and sandbox |
+| Act without being asked, and stay in bounds | It only reacts, or runs away | Triggers and governance |
+| Be trusted | No way to check it | Evals |
+
+## The map
+
+The map at the top of this post is what is left after every rewrite. Six rules survived all of them:
 
 | Rule | What it means | Where it shows |
 |---|---|---|

@@ -7,25 +7,6 @@ date: 2026-06-03
 
 An agent that forgets is a chatbot, so memory was the first thing I built. It was also the thing I rebuilt most. The first version was too clever.
 
-<div class="stats">
-<div><b>3</b><span>layers: raw text, facts, conclusions</span></div>
-<div><b>1</b><span>provenance table joining every kind of record</span></div>
-<div><b>3</b><span>clocks per fact: happened, told, stored</span></div>
-<div><b>2</b><span>memory journeys in the suite; the 35B passed all six samples</span></div>
-</div>
-
-## The first build
-
-I started with a mining pipeline. It read conversations, pulled out entities and rules, clustered them into a knowledge graph, and consolidated in the background. It looked like the right shape: facts flowing into a graph, the graph getting smarter over time.
-
-The problem was that every belief was a conclusion built on a guess. Nothing pointed back to the words that produced it, so when a fact was wrong I could not say why. The pipeline was also heavy: mining, clustering and consolidation each had their own failure modes, and none of them was easy to test. I took the whole thing out once the rebuild replaced it.
-
-## The rebuild
-
-I rebuilt memory on a published design, following Hindsight's four operations: **retain** (store a payload, extract facts), **recall** (find what is relevant), **reflect** (answer a question over what is stored) and **mental models** (a written answer about the user that is refreshed and cites its sources).
-
-The rule underneath is one sentence: **every belief the agent holds must point back to the words it came from.**
-
 <div class="diagram">
 <div class="cap">Three layers, one trail <small>Every record points to what it was formed from. Forgetting a payload walks that trail upward.</small></div>
 <svg viewBox="0 0 760 330" role="img" aria-label="Three layers: raw payloads at the bottom, facts in the middle, observations and profiles on top, joined by provenance edges. Forgetting one payload removes the facts only it supported and the observation formed from them.">
@@ -48,6 +29,25 @@ The rule underneath is one sentence: **every belief the agent holds must point b
 <g class="dl" style="--d:1.4s"><g class="fg"><use href="#i-trash-2" x="576" y="48" width="12" height="12" class="ico" style="color:#be185d"/></g><use href="#i-route" x="576" y="178" width="12" height="12" class="ico" style="color:#6b6677"/><text class="big" x="596" y="60">forget(payload A)</text><text class="sub" x="596" y="82">removes the payload,</text><text class="sub" x="596" y="98">the facts only it supported,</text><text class="sub" x="596" y="114">and every conclusion</text><text class="sub" x="596" y="130">formed from them.</text><text class="big" x="590" y="190" style="font-size:13px">why do you believe this?</text><text class="sub" x="596" y="212">walk the edges down to</text><text class="sub" x="596" y="228">the words you said.</text></g>
 </svg>
 </div>
+
+<div class="stats">
+<div><b>3</b><span>layers: raw text, facts, conclusions</span></div>
+<div><b>1</b><span>provenance table joining every kind of record</span></div>
+<div><b>3</b><span>clocks per fact: happened, told, stored</span></div>
+<div><b>2</b><span>memory journeys in the suite; the 35B passed all six samples</span></div>
+</div>
+
+## The first build
+
+I started with a mining pipeline. It read conversations, pulled out entities and rules, clustered them into a knowledge graph, and consolidated in the background. It looked like the right shape: facts flowing into a graph, the graph getting smarter over time.
+
+The problem was that every belief was a conclusion built on a guess. Nothing pointed back to the words that produced it, so when a fact was wrong I could not say why. The pipeline was also heavy: mining, clustering and consolidation each had their own failure modes, and none of them was easy to test. I took the whole thing out once the rebuild replaced it.
+
+## The rebuild
+
+I rebuilt memory on a published design, following Hindsight's four operations: **retain** (store a payload, extract facts), **recall** (find what is relevant), **reflect** (answer a question over what is stored) and **mental models** (a written answer about the user that is refreshed and cites its sources).
+
+The rule underneath is one sentence: **every belief the agent holds must point back to the words it came from.**
 
 Three layers: raw text at the bottom, small facts in the middle, conclusions on top. One provenance table joins every kind of record, so a profile, a relation and an observation all cite their sources the same way. Forgetting a payload walks the trail upward and removes the facts only it supported, and every conclusion formed from them.
 

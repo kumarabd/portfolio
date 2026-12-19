@@ -11,6 +11,27 @@ Waypoint is my answer to that trade. A machine you own should be able to join an
 
 The test I cared about most was the least server-like machine I own. I added a Raspberry Pi from the Hub (the web and iOS app), typed the Wi-Fi password, flashed the card, and booted it. A new place appeared in the Hub, online; an agent pointed at my Tower could use its tools. No shell, no config file, nothing on the Pi open to the internet.
 
+<div class="diagram">
+<div class="cap">One door, three kinds of place <small>Every device dials one link to Tower. The link is its liveness; the desk routes by name and holds no keys.</small></div>
+<svg viewBox="0 0 760 420" role="img" aria-label="Agents and apps call Tower, the front door. Tower holds one outbound link to each place: the cluster's server, a cloud device and a Raspberry Pi. Each place runs a Pilot with its own lock on the credentials. A radio signal travels from the Pi to Tower; a request travels from the agents to Tower.">
+<path class="de" pathLength="1" style="--d:.4s;--k:#0f766e" d="M160 102 H250"/>
+<path class="de" pathLength="1" style="--d:.7s;--k:#4338ca" d="M420 98 H560"/>
+<path class="de" pathLength="1" style="--d:.8s;--k:#4338ca" d="M420 208 H560"/>
+<path class="de" pathLength="1" style="--d:.9s;--k:#a16207" d="M420 328 H560"/>
+<g class="dn solid" style="--d:.1s;--k:#1c1a24"><rect x="20" y="70" width="140" height="64" rx="12"/><use href="#i-bot" x="32" y="82" width="20" height="20" class="ico"/><text x="60" y="98" text-anchor="start">Agents</text><text class="sub" x="60" y="116" text-anchor="start" style="fill:#d8d4e4">one endpoint</text></g>
+<g class="dn solid" style="--d:.2s;--k:#0f766e"><rect x="250" y="45" width="170" height="330" rx="18"/><use href="#i-door-open" x="268" y="64" width="26" height="26" class="ico"/><text x="302" y="86" text-anchor="start" style="font-size:17px">Tower</text><text class="sub" x="302" y="104" text-anchor="start" style="fill:#d8f0ec">the front desk</text></g>
+<g class="dl" style="--d:.6s"><text class="sub" x="335" y="160" text-anchor="middle" style="fill:#fff">routes by name</text><text class="sub" x="335" y="195" text-anchor="middle" style="fill:#fff">asks each device</text><text class="sub" x="335" y="230" text-anchor="middle" style="fill:#fff">keeps the record</text><text class="sub" x="335" y="265" text-anchor="middle" style="fill:#fff">holds no keys</text><text class="sub" x="335" y="300" text-anchor="middle" style="fill:#fff">knows who is offline</text></g>
+<g style="--k:#6b6677"><rect class="box dl" style="--d:.15s" x="540" y="20" width="200" height="380" rx="16"/><text class="tag dl" style="--d:.15s" x="554" y="40">Places you own</text></g>
+<g class="dn tint" style="--d:.5s;--k:#4338ca"><rect x="560" y="55" width="160" height="86" rx="12"/><use href="#i-server" x="629" y="62" width="22" height="22" class="ico"/><use href="#i-lock" x="700" y="62" width="14" height="14" class="ico" style="color:#a16207"/><text x="640" y="100" text-anchor="middle">The cluster</text><text class="sub" x="640" y="118" text-anchor="middle">Pilot · keys · engines</text></g>
+<g class="dn tint" style="--d:.6s;--k:#4338ca"><rect x="560" y="165" width="160" height="86" rx="12"/><use href="#i-cloud" x="629" y="172" width="22" height="22" class="ico"/><use href="#i-lock" x="700" y="172" width="14" height="14" class="ico" style="color:#a16207"/><text x="640" y="210" text-anchor="middle">Cloud device</text><text class="sub" x="640" y="228" text-anchor="middle">Pilot · its own data</text></g>
+<g class="dn tint" style="--d:.7s;--k:#a16207"><rect x="560" y="285" width="160" height="86" rx="12"/><use href="#i-raspberrypi" x="628" y="292" width="24" height="24" class="ico fill" style="color:#a16207"/><use href="#i-lock" x="700" y="292" width="14" height="14" class="ico" style="color:#a16207"/><text x="640" y="330" text-anchor="middle">Raspberry Pi</text><text class="sub" x="640" y="348" text-anchor="middle">Pilot · its own database</text></g>
+<use href="#i-unplug" x="558" y="380" width="14" height="14" class="ico" style="color:#6b6677"/><text class="sub" x="578" y="391" text-anchor="start">no inbound ports</text>
+<circle class="ring" cx="707" cy="299" r="13" style="--k:#a16207;--d:1.4s"/>
+<g class="pki" style="--k:#0f766e"><use href="#i-send" x="-8" y="-8" width="16" height="16" class="ico"/><animateMotion dur="4s" begin="0s" repeatCount="indefinite" path="M160 102 H250"/></g>
+<g class="pki" style="--k:#a16207"><use href="#i-radio" x="-8" y="-8" width="16" height="16" class="ico"/><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M560 328 H420"/></g>
+</svg>
+</div>
+
 <div class="stats">
 <div><b>2 <small>days</small></b><span>from the design decision to a Pi linked on first boot</span></div>
 <div><b>0</b><span>inbound ports on any device</span></div>
@@ -37,27 +58,6 @@ The last one is what made the Pi the real test. A server can be configured. A Pi
 I kept thinking of a device as an address to connect to. The thing that changed the week was to stop. A device is a link that is open.
 
 Every device dials one outbound connection to Tower and keeps it open. When the link opens, the device says what it serves, by name. When it closes, the device is gone. Nothing connects in. A home router needs no port forwarding; a Pi needs no inbound rule. The open link is liveness, enrollment and routing in one thing.
-
-<div class="diagram">
-<div class="cap">One door, three kinds of place <small>Every device dials one link to Tower. The link is its liveness; the desk routes by name and holds no keys.</small></div>
-<svg viewBox="0 0 760 420" role="img" aria-label="Agents and apps call Tower, the front door. Tower holds one outbound link to each place: the cluster's server, a cloud device and a Raspberry Pi. Each place runs a Pilot with its own lock on the credentials. A radio signal travels from the Pi to Tower; a request travels from the agents to Tower.">
-<path class="de" pathLength="1" style="--d:.4s;--k:#0f766e" d="M160 102 H250"/>
-<path class="de" pathLength="1" style="--d:.7s;--k:#4338ca" d="M420 98 H560"/>
-<path class="de" pathLength="1" style="--d:.8s;--k:#4338ca" d="M420 208 H560"/>
-<path class="de" pathLength="1" style="--d:.9s;--k:#a16207" d="M420 328 H560"/>
-<g class="dn solid" style="--d:.1s;--k:#1c1a24"><rect x="20" y="70" width="140" height="64" rx="12"/><use href="#i-bot" x="32" y="82" width="20" height="20" class="ico"/><text x="60" y="98" text-anchor="start">Agents</text><text class="sub" x="60" y="116" text-anchor="start" style="fill:#d8d4e4">one endpoint</text></g>
-<g class="dn solid" style="--d:.2s;--k:#0f766e"><rect x="250" y="45" width="170" height="330" rx="18"/><use href="#i-door-open" x="268" y="64" width="26" height="26" class="ico"/><text x="302" y="86" text-anchor="start" style="font-size:17px">Tower</text><text class="sub" x="302" y="104" text-anchor="start" style="fill:#d8f0ec">the front desk</text></g>
-<g class="dl" style="--d:.6s"><text class="sub" x="335" y="160" text-anchor="middle" style="fill:#fff">routes by name</text><text class="sub" x="335" y="195" text-anchor="middle" style="fill:#fff">asks each device</text><text class="sub" x="335" y="230" text-anchor="middle" style="fill:#fff">keeps the record</text><text class="sub" x="335" y="265" text-anchor="middle" style="fill:#fff">holds no keys</text><text class="sub" x="335" y="300" text-anchor="middle" style="fill:#fff">knows who is offline</text></g>
-<g style="--k:#6b6677"><rect class="box dl" style="--d:.15s" x="540" y="20" width="200" height="380" rx="16"/><text class="tag dl" style="--d:.15s" x="554" y="40">Places you own</text></g>
-<g class="dn tint" style="--d:.5s;--k:#4338ca"><rect x="560" y="55" width="160" height="86" rx="12"/><use href="#i-server" x="629" y="62" width="22" height="22" class="ico"/><use href="#i-lock" x="700" y="62" width="14" height="14" class="ico" style="color:#a16207"/><text x="640" y="100" text-anchor="middle">The cluster</text><text class="sub" x="640" y="118" text-anchor="middle">Pilot · keys · engines</text></g>
-<g class="dn tint" style="--d:.6s;--k:#4338ca"><rect x="560" y="165" width="160" height="86" rx="12"/><use href="#i-cloud" x="629" y="172" width="22" height="22" class="ico"/><use href="#i-lock" x="700" y="172" width="14" height="14" class="ico" style="color:#a16207"/><text x="640" y="210" text-anchor="middle">Cloud device</text><text class="sub" x="640" y="228" text-anchor="middle">Pilot · its own data</text></g>
-<g class="dn tint" style="--d:.7s;--k:#a16207"><rect x="560" y="285" width="160" height="86" rx="12"/><use href="#i-raspberrypi" x="628" y="292" width="24" height="24" class="ico fill" style="color:#a16207"/><use href="#i-lock" x="700" y="292" width="14" height="14" class="ico" style="color:#a16207"/><text x="640" y="330" text-anchor="middle">Raspberry Pi</text><text class="sub" x="640" y="348" text-anchor="middle">Pilot · its own database</text></g>
-<use href="#i-unplug" x="558" y="380" width="14" height="14" class="ico" style="color:#6b6677"/><text class="sub" x="578" y="391" text-anchor="start">no inbound ports</text>
-<circle class="ring" cx="707" cy="299" r="13" style="--k:#a16207;--d:1.4s"/>
-<g class="pki" style="--k:#0f766e"><use href="#i-send" x="-8" y="-8" width="16" height="16" class="ico"/><animateMotion dur="4s" begin="0s" repeatCount="indefinite" path="M160 102 H250"/></g>
-<g class="pki" style="--k:#a16207"><use href="#i-radio" x="-8" y="-8" width="16" height="16" class="ico"/><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M560 328 H420"/></g>
-</svg>
-</div>
 
 Tower routes by the names on the link, not by an address. A tool call, an app request and a sign-in all arrive at Tower and leave over the link of the device that owns the name. If the link drops, the name leaves the catalog and the app route answers with the device's name and the fact that it is offline. No fallback. A quiet substitute is a lie.
 
