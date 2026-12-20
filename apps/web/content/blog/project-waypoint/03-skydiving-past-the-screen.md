@@ -1,6 +1,6 @@
 ---
 title: Skydiving past the screen
-summary: Skydive made "say it and the computer does it" real for one screen, and most of what people want to talk to has no screen. What Waypoint becomes if Pilot runs on every device and Tower carries a request from any medium to it.
+summary: Skydive made "say it and the computer does it" real for one screen, and most of what people want to talk to has no screen. What Waypoint becomes when every device, from a phone to a drone, publishes what it can do as tools, and every call to them is checked, whatever medium it came in.
 verdict: Screen agents prove people want to say it and have it done; Waypoint's job is to carry that past the screen, with a Pilot on every device that reaches it through its own interface first and its pixels last. This chapter is a design, not yet a build.
 date: 2026-12-19
 ---
@@ -9,7 +9,7 @@ On December 14 OpenAI shipped [Skydive](https://openai.com/index/meet-skydive/).
 
 I spent the week watching the demos, and one thing kept bothering me. Every one of them ends at a screen. Many of the things people most want to talk to have none: a drone, a 3D printer, the lights, the speaker in the kitchen. And the phone in a car mount has a screen the driver should not be looking at.
 
-Waypoint is one door, **Tower**, in front of everything you own, and a doorman, **Pilot**, on each machine holding its keys. The [last post](/blog/project-waypoint/the-pi-in-the-kitchen) got a Raspberry Pi through that door on first boot. This post asks what the door is for if the thing behind it is not a server but a phone, a drone or a light switch.
+Waypoint turns what each device you own can do into tools an agent can call. A daemon on each device, **Pilot**, publishes those tools and keeps the device's keys. One layer, **Tower**, gathers them into a single catalog and checks every call before it reaches the device. It is not a tunnel to your machines: an agent never gets a path in, only a list of specific things it may do. The [last post](/blog/project-waypoint/the-pi-in-the-kitchen) got a Raspberry Pi publishing its tools on first boot. This post asks what those tools look like when the device is not a server but a phone, a drone or a light switch.
 
 <div class="diagram">
 <div class="cap">One door, any medium, every device <small>A request reaches Tower as speech, text or a switch press. Tower routes it by name to the Pilot that owns it, and the answer comes back the same way. Live video and voice do not pass through Tower; they run directly between the two ends.</small></div>
@@ -59,16 +59,18 @@ So I sketched Waypoint with that as the goal. Most of the pieces are already in 
 
 **Tower carries a request, not only a tool call.** A request can arrive as speech, as typing or as a single switch press, and the answer goes back the same way.
 
-Each Pilot reaches its device the way the device already wants to be reached. These are the examples I keep coming back to. None of them is built.
+Each Pilot publishes what its device can do as tools, and reaches the device the way the device already wants to be reached. These are the examples I keep coming back to. None of them is built.
 
-| Device | How its Pilot reaches it | What you might say |
-|---|---|---|
-| **Phone** | App links and intents, the reply action on a message notification, the screen as a last resort | "Take me to the airport, no tolls" |
-| **Laptop** | Apps' own commands and files, and a screen agent for what is left | "Export these slides as a PDF" |
-| **Lights, thermostat, vacuum** | The home hub they already report to, over Matter or Home Assistant | "Lights to thirty percent, start the vacuum when I leave" |
-| **Smart speaker** | Through the same hub, as a microphone and a voice | "Is anyone at the door?" |
-| **3D printer** | Its print server's own API, like OctoPrint or Moonraker | "Pause the print and tell me how long is left" |
-| **Drone** | The flight controller's own protocol, MAVLink, plus its video feed | "Take off, hold at ten metres, show me the gutter" |
+| Device | Tools its Pilot publishes | How the Pilot reaches it | What you might say |
+|---|---|---|---|
+| **iPhone or Android phone** | `messages.read`, `messages.reply`, `maps.navigate` | App links and intents, the reply action on a message notification, the screen as a last resort | "Take me to the airport, no tolls" |
+| **MacBook** | `notes.search`, `calendar.add`, `files.export` | Apps' own commands and files, and a screen agent for what is left | "Export these slides as a PDF" |
+| **Home Assistant** | `lights.set`, `thermostat.set`, `vacuum.start`, `lock.unlock` | The hub every light, lock and vacuum already reports to | "Lights to thirty percent, start the vacuum when I leave" |
+| **Smart speaker** | `speaker.say`, `speaker.listen` | Through the same hub, as a microphone and a voice | "Is anyone at the door?" |
+| **3D printer** | `print.status`, `print.pause` | Its print server's own API, like OctoPrint or Moonraker | "Pause the print and tell me how long is left" |
+| **DJI or PX4 drone** | `drone.takeoff`, `drone.hold`, `camera.live` | The flight controller's own protocol, MAVLink, plus its video feed | "Take off, hold at ten metres, show me the gutter" |
+
+The agent never sees a device, an address or a key. It sees `lock.unlock`, and Tower decides whether this agent may call it right now.
 
 ## The car
 
