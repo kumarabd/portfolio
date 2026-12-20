@@ -142,6 +142,17 @@
         "verdict": "Gyro-S decodes 1.5 to 1.7 times faster than Ollama's 8B, restarts a known prompt in 0.065 s, and passes 71 of 81 journeys on the suite prompt (the 35B 72, the 8B 32). On the production prompt the 35B fast holds 72 and Gyro-S falls to 62, so the 35B fast is still the safer decision-maker. The speed is the best in the series; the open question is fit.",
         "draft": false,
         "minutes": 6
+      },
+      {
+        "slug": "qwen4-vs-qwen36-on-an-rtx-3080",
+        "file": "10-qwen4-vs-qwen36-on-an-rtx-3080.md",
+        "title": "Qwen4 vs Qwen3.6 vs Qwen3.8 on one RTX 3080, measured with EvalScope",
+        "summary": "Four Qwen builds served by one engine on a 10 GB RTX 3080 with RAM capped at 35 GiB, tested with EvalScope for serving latency and throughput, agent and tool use, instruction following, knowledge and safety.",
+        "date": "2026-12-20",
+        "when": "Dec 20, 2026",
+        "verdict": "The uncensored Qwen4-35B-A3B (3-bit) serves 4.3 times the requests per hour of Qwen3.6 with 3.3 times lower p50 latency per request. On capability it is statistically level with Qwen3.6 except strict instruction following (-11.7 points) and factual recall (-9 points). It refuses 5% of harmful agent tasks against 67.5%.",
+        "draft": false,
+        "minutes": 8
       }
     ]
   },
