@@ -34,7 +34,7 @@ Four runs on Strata: one slot as a baseline, then two and four slots with image 
 ### Parallel slots
 
 <div class="chart">
-<div class="cap">Output throughput at 4 concurrent requests <small>1k-token prompts. The last bar is the 8B model from [post 6](/blog/benchmarks-rtx-3080/engines-head-to-head), for scale.</small></div>
+<div class="cap">Output throughput at 4 concurrent requests <small>1k-token prompts. The last bar is the 8B model from <a href="/blog/benchmarks-rtx-3080/engines-head-to-head">post 6</a>, for scale.</small></div>
 <div class="row"><span class="k">35B, 1 slot</span><span class="bar a5"><i style="--w:20.5%"></i></span><span class="v">47.1</span></div>
 <div class="row"><span class="k">35B, 2 slots</span><span class="bar a4"><i style="--w:24.8%"></i></span><span class="v">57.0</span></div>
 <div class="row"><span class="k">35B, 4 slots</span><span class="bar a4"><i style="--w:30.8%"></i></span><span class="v">70.8</span></div>

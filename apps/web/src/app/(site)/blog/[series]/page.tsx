@@ -9,7 +9,17 @@ export const generateStaticParams = () => allSeries().map((s) => ({ series: s.sl
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = getSeries((await params).series);
-  return { title: s ? `${s.title} — Abishek Kumar` : "Writing" };
+  if (!s) return { title: "Writing" };
+  const url = `/blog/${s.slug}/`;
+  // a series shares its first post's preview card
+  const images = s.posts[0] ? [{ url: `/og/${s.slug}/${s.posts[0].slug}.png`, width: 1200, height: 630, alt: s.title }] : [];
+  return {
+    title: `${s.title} — Abishek Kumar`,
+    description: s.summary,
+    alternates: { canonical: url },
+    openGraph: { type: "website", url, siteName: "Abishek Kumar", title: s.title, description: s.summary, images },
+    twitter: { card: "summary_large_image", title: s.title, description: s.summary, images },
+  };
 }
 
 export default async function SeriesPage({ params }: Props) {
