@@ -30,12 +30,12 @@
         "slug": "skydiving-past-the-screen",
         "file": "03-skydiving-past-the-screen.md",
         "title": "Skydiving past the screen",
-        "summary": "Skydive made \"say it and the computer does it\" real for one screen, and most of what people want to talk to has no screen. What Waypoint becomes when every device, from a phone to a drone, publishes what it can do as tools, and every call to them is checked, whatever medium it came in.",
+        "summary": "Skydive lets one agent drive one screen. Most of what you own has no screen, and the screen is the riskiest way in. Waypoint turns what each device can do into tools any agent can call, and checks every call first.",
         "date": "2026-12-19",
         "when": "Dec 19, 2026",
-        "verdict": "Screen agents prove people want to say it and have it done; Waypoint's job is to carry that past the screen, with a Pilot on every device that reaches it through its own interface first and its pixels last. This chapter is a design, not yet a build.",
+        "verdict": "Skydive gives one agent your screen; Waypoint gives every agent exactly the tools you allow, on everything you own, with every call checked first. The core runs today; phones, approvals and streams are designed here, not built.",
         "draft": false,
-        "minutes": 10
+        "minutes": 9
       }
     ]
   },
