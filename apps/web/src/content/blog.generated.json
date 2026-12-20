@@ -51,20 +51,20 @@
         "summary": "What an RTX 3080 is on paper, the job I bought it for, and the questions this series answers with measurements.",
         "date": "2026-04-19",
         "when": "Apr 19, 2026",
-        "verdict": "A 10 GB, 760 GB/s card should fit a quantized 8B model and generate fast on paper. Sharing the card and decision quality are the open risks.",
+        "verdict": "A 10 GB, 760 GB/s card should fit a quantized 8B model and decode at up to about 150 tok/s on paper. Sharing the card and decision quality are the open risks.",
         "draft": false,
-        "minutes": 3
+        "minutes": 4
       },
       {
         "slug": "the-tests",
         "file": "02-the-tests.md",
         "title": "The tests I wrote",
-        "summary": "Five instruments, 82 decision cases, 27 journey scenarios and 15 tool-calling prompts. What each one measures and how I kept it honest.",
+        "summary": "Five instruments, 82 decision cases, 27 journey scenarios and 15 tool-calling prompts. What each one measures, which metrics it reports, and how far its results can be trusted.",
         "date": "2026-11-09",
         "when": "Nov 9, 2026",
-        "verdict": "Speed and fit rest on measurements anyone could repeat. Quality rests on suites I wrote for my own agent; the journey suite is the current measure.",
+        "verdict": "Speed and fit rest on measurements anyone could repeat. Quality rests on suites I wrote for my own agent, with small samples; the series later moved quality to public EvalScope benchmarks.",
         "draft": false,
-        "minutes": 4
+        "minutes": 5
       },
       {
         "slug": "vllm-first",
@@ -86,7 +86,7 @@
         "when": "Sep 26, 2026",
         "verdict": "Qwen3 8B at 40k context with a q8_0 KV cache: the only candidate that is fully resident and best at choosing tools.",
         "draft": false,
-        "minutes": 3
+        "minutes": 4
       },
       {
         "slug": "raw-speed",
@@ -103,10 +103,10 @@
         "slug": "engines-head-to-head",
         "file": "06-engines-head-to-head.md",
         "title": "Engines head to head",
-        "summary": "Ollama against the llama.cpp server underneath it, then a third engine that did not reuse a prompt in my run. Decode speed, first-token time and load.",
+        "summary": "Ollama against the llama.cpp server underneath it, then a third engine that did not reuse a prompt in my run. Decode tok/s, cold and warm TTFT, and output throughput at 1, 2 and 4 concurrent requests.",
         "date": "2026-11-11",
         "when": "Nov 11, 2026",
-        "verdict": "Stay on Ollama: it costs 2 to 8% decode speed. In my run Strata did not reuse a prompt, which made a warm start 42x slower.",
+        "verdict": "Stay on Ollama: it costs 2 to 8% decode speed and under 6% TTFT. In my run Strata did not reuse a prompt, which made warm TTFT 42 times slower.",
         "draft": false,
         "minutes": 5
       },
@@ -114,21 +114,21 @@
         "slug": "does-bigger-pay-off",
         "file": "07-does-bigger-pay-off.md",
         "title": "Does a bigger model pay off?",
-        "summary": "Speed is settled, so I measured decisions. The earlier suite said stay on the 8B, but its 9 of 24 ceiling was a measurement fault; the corrected journey suite reverses the verdict.",
+        "summary": "The 35B is 1.8 times slower to decode than the 8B. My first decision suite said it wasn't better, but that suite had a ceiling no model could pass. The corrected journey suite says it is, by a wide margin.",
         "date": "2026-11-11",
         "when": "Nov 11, 2026",
-        "verdict": "Stay on the 35B: on the corrected journey suite it passes 72 of 81 and the 8B 32 of 81. The earlier suite's 9 of 24 ceiling was a measurement fault, and the analysis below is kept as its record.",
+        "verdict": "Yes. On the corrected journey suite the 35B passes 72 of 81 (89%, 95% CI 80 to 94) and the 8B 32 of 81 (40%, CI 30 to 50), p < 0.001. The first suite's 9 of 24 ceiling was a fault in the suite, not a model limit.",
         "draft": false,
-        "minutes": 8
+        "minutes": 5
       },
       {
         "slug": "parallel-and-vision",
         "file": "08-parallel-and-vision.md",
         "title": "The 35B with parallel slots and image input",
-        "summary": "Four more speed runs on the big model. Extra slots lift throughput but not by much, image input costs nothing in text speed, and benchmarking it takes the whole local stack offline.",
+        "summary": "Four more speed runs on the big model. Four parallel slots lift output throughput by 50%, image input costs nothing in text speed, and benchmarking it takes the whole local stack offline.",
         "date": "2026-11-16",
         "when": "Nov 16, 2026",
-        "verdict": "Parallel slots raise the 35B's throughput from 47 to 71 tok/s at four requests, and image input costs nothing in text speed. It still cannot reuse a prompt and still needs the rest of the stack switched off — but on the corrected journey suite it passes 72 of 81, against the 8B's 32.",
+        "verdict": "Four parallel slots raise the 35B's output throughput at 4 concurrent requests from 47 to 71 tok/s, and image input costs nothing in text speed. It still can't reuse a prompt and still needs the rest of the stack switched off, so fit, not quality, is what holds it back.",
         "draft": false,
         "minutes": 4
       },
@@ -136,10 +136,10 @@
         "slug": "a-faster-challenger",
         "file": "09-a-faster-challenger.md",
         "title": "A faster challenger: Gyro-S",
-        "summary": "A small pack on the same engine decodes at 154 tok/s, reuses a prompt in 0.065 s, and passes 71 of 81 journeys on the suite prompt. Speed beats Ollama; on the production prompt it falls to 62, and fit is the open question.",
+        "summary": "A small pack on the same engine decodes at 154 tok/s, has a warm TTFT of 0.065 s, and passes 71 of 81 journeys on the suite prompt. Speed beats Ollama; on the production prompt it falls to 62, and fit is the open question.",
         "date": "2026-11-16",
         "when": "Nov 16, 2026",
-        "verdict": "Gyro-S decodes 1.5 to 1.7 times faster than Ollama's 8B, restarts a known prompt in 0.065 s, and passes 71 of 81 journeys on the suite prompt (the 35B 72, the 8B 32). On the production prompt the 35B fast holds 72 and Gyro-S falls to 62, so the 35B fast is still the safer decision-maker. The speed is the best in the series; the open question is fit.",
+        "verdict": "Gyro-S decodes 1.5 to 1.7 times faster than Ollama's 8B with a 0.065 s warm TTFT, and ties the 35B on the suite prompt (71 against 72 of 81). On the production prompt it falls to 62 against the 35B's 72 (p = 0.04), so the 35B is still the safer decision-maker. The speed is the best in the series; fit is the open question.",
         "draft": false,
         "minutes": 6
       },

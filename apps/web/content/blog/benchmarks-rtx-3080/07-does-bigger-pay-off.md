@@ -1,45 +1,22 @@
 ---
 title: Does a bigger model pay off?
-summary: Speed is settled, so I measured decisions. The earlier suite said stay on the 8B, but its 9 of 24 ceiling was a measurement fault; the corrected journey suite reverses the verdict.
-verdict: Stay on the 35B: on the corrected journey suite it passes 72 of 81 and the 8B 32 of 81. The earlier suite's 9 of 24 ceiling was a measurement fault, and the analysis below is kept as its record.
+summary: The 35B is 1.8 times slower to decode than the 8B. My first decision suite said it wasn't better, but that suite had a ceiling no model could pass. The corrected journey suite says it is, by a wide margin.
+verdict: Yes. On the corrected journey suite the 35B passes 72 of 81 (89%, 95% CI 80 to 94) and the 8B 32 of 81 (40%, CI 30 to 50), p < 0.001. The first suite's 9 of 24 ceiling was a fault in the suite, not a model limit.
 date: 2026-11-11
 ---
 
-> **Update, 18 Nov:** The "9 of 24" ceiling below was not a model limit. The cases in that category that no skill matched could not be passed by any model, and triage was also scoring capability and live-data cases it has no tools for. The corrected suite drops unreachable cases and adds a 95% interval; the new journey suite checks what the agent actually does. On 27 journeys, the 35B passes 72 of 81 and the 8B 32 of 81, so the verdict below is reversed. See [Knowing it works: evals](/blog/wtf-is-agent/knowing-it-works) and [A faster challenger](/blog/benchmarks-rtx-3080/a-faster-challenger). The analysis below is kept as the record of the earlier suite.
-
-[Post 5](/blog/benchmarks-rtx-3080/raw-speed) left the 35B model at 1.8× slower generation and 5.4× slower prompts than the 8B. That is only worth paying if its answers are better. So I stopped measuring speed and measured **decisions**, with the suite from [post 2](/blog/benchmarks-rtx-3080/the-tests).
+[Post 5](/blog/benchmarks-rtx-3080/raw-speed) left the 35B mixture-of-experts model 1.8 times slower at decode and 5.4 times slower at prefill than Qwen3 8B. That's only worth paying for if its decisions are better. So I stopped measuring speed and measured decisions, first with the decision suite from [post 2](/blog/benchmarks-rtx-3080/the-tests), and then, after that suite failed me, with the journey suite.
 
 <div class="stats">
-<div><b>58.9<small>%</small></b><span>35B-A3B on the decision suite, 258 of 438</span></div>
-<div><b>62.8<small>%</small></b><span>Qwen3 8B, 275 of 438 (61.6% on a repeat run)</span></div>
-<div><b>2.2–2.5×</b><span>longer to run the whole suite on the 35B: 128 min against 52 and 57</span></div>
-<div><b>9 / 24</b><span>"start a task now" score that no run ever beat by more than one</span></div>
+<div><b>72 / 81</b><span>journeys passed by the 35B, 89% (95% CI 80 to 94)</span></div>
+<div><b>32 / 81</b><span>journeys passed by the 8B, 40% (95% CI 30 to 50)</span></div>
+<div><b>p &lt; 0.001</b><span>the gap is far outside noise</span></div>
+<div><b>2.2–2.5×</b><span>longer to run the old suite on the 35B: 128 min against 52 and 57</span></div>
 </div>
 
-## The suite
+## The first suite said no
 
-An agent makes a judgement on every request: start a task, ask, schedule it, answer, or do it yourself. Get it wrong and a whole run is wasted. The suite's hardest category was "start a task now", and every run landed on 9 of 24. When two very different models hit the same ceiling, the natural reading is a model limit.
-
-Three setups: the 8B through Ollama in fast and thinking modes, the 35B on Strata, and the 8B again to measure run-to-run noise. Every case runs three times. Triage asks for the first decision only; freeform asks again with the full tool catalog in context; delegate asks for the act, ask, schedule or answer choice.
-
-## What the suite found
-
-### Accuracy
-
-<div class="chart">
-<div class="cap">Share of samples correct <small>8B bars show the mean of two runs; the values show run 1 and run 2</small></div>
-<div class="row"><span class="k">Triage · fast, 8B</span><span class="bar a2"><i style="--w:53.1%"></i></span><span class="v">52 · 50</span></div>
-<div class="row"><span class="k">Triage · fast, 35B</span><span class="bar a4"><i style="--w:52.1%"></i></span><span class="v">50</span></div>
-<div class="row"><span class="k">Triage · thinking, 8B</span><span class="bar a2"><i style="--w:49%"></i></span><span class="v">47 · 47</span></div>
-<div class="row"><span class="k">Triage · thinking, 35B</span><span class="bar a4"><i style="--w:54.2%"></i></span><span class="v">52</span></div>
-<div class="row"><span class="k">Freeform · fast, 8B</span><span class="bar a2"><i style="--w:65.6%"></i></span><span class="v">63 · 63</span></div>
-<div class="row"><span class="k">Freeform · fast, 35B</span><span class="bar a4"><i style="--w:51%"></i></span><span class="v">49</span></div>
-<div class="row"><span class="k">Freeform · thinking, 8B</span><span class="bar a2"><i style="--w:63%"></i></span><span class="v">62 · 59</span></div>
-<div class="row"><span class="k">Freeform · thinking, 35B</span><span class="bar a4"><i style="--w:55.2%"></i></span><span class="v">53</span></div>
-<div class="row"><span class="k">Delegate, 8B</span><span class="bar a2"><i style="--w:94.4%"></i></span><span class="v">51 · 51 of 54</span></div>
-<div class="row"><span class="k">Delegate, 35B</span><span class="bar a4"><i style="--w:100%"></i></span><span class="v">54 of 54</span></div>
-<div class="legend"><span><i style="--bg:#4338ca"></i>Qwen3 8B on Ollama</span><span><i style="--bg:#a16207"></i>35B-A3B on Strata</span></div>
-</div>
+The decision suite asks the model for the one judgement my agent makes on every request: start a task, ask, schedule it, answer, or do it yourself. I ran three setups: the 8B on Ollama in fast and thinking modes, the 8B again to measure run-to-run noise, and the 35B on Strata. Every case runs three times, for 438 samples per setup.
 
 | Suite | 8B run 1 | 8B run 2 | 35B | 35B vs 8B |
 |---|---|---|---|---|
@@ -48,37 +25,15 @@ Three setups: the 8B through Ollama in fast and thinking modes, the 35B on Strat
 | Freeform, fast | 63 | 63 | 49 | <span class="pill bad">−14</span> |
 | Freeform, thinking | 62 | 59 | 53 | <span class="pill bad">−6 to −9</span> |
 | Delegate | 51 | 51 | 54 | <span class="pill good">+3</span> |
-| **All, of 438** | 275 | 270 | 258 | <span class="pill bad">−12 to −17</span> |
+| **All, of 438** | 275 (62.8%) | 270 (61.6%) | 258 (58.9%) | <span class="pill warn">not significant, p = 0.24</span> |
 
-The two 8B runs differ by up to 3 samples on a suite, so anything smaller than that is noise. By that measure the 35B wins two suites, ties one and loses two, and loses overall.
+Taken at face value, the 35B lost overall. A significance test says otherwise: 258 against 275 out of 438 is within noise (p = 0.24), and the 8B's own two runs differed by 5. On this suite the two models were indistinguishable.
 
-### Where the 35B loses
+The one large gap was a single category. The 35B scored 0 of 15 on live-data requests (weather, scores, news, web search), in both modes, while the 8B scored 15. Because the model and the engine changed together, I couldn't tell whether that was the model or the engine's chat template.
 
-| Category | Samples | 8B | 35B |
-|---|---|---|---|
-| Live data (weather, scores, news, web search) | 15 | 15 | <span class="pill bad">0</span> |
-| Schedule for later | 12 | 3 | 6 |
-| Wake an existing task | 6 | 6 | 3 |
-| Capability questions | 12 | 12 | 12 |
-| Answer directly | 12 | 12 | 12 |
-| Start a task now | 24 | 9 | 9 |
-| Other | 15 | 6 | 7 |
+The cost side was clear, though. The 35B took 2.2 to 2.5 times as long to get through the suite:
 
-**The entire deficit is one category.** The 35B scored 0 of 15 on live-data requests, in both fast and thinking modes, and the 8B scored 15 and 14. Elsewhere it is mixed: better at scheduling, worse at waking tasks. Because the model and the engine changed together, I cannot say whether this is the model's behaviour or the engine's chat template. That is a limit of this comparison, not a finding about the model.
-
-### The 9 of 24 that never moved
-
-<div class="chart">
-<div class="cap">"Start a task now" cases correct <small>24 samples, every run</small></div>
-<div class="row"><span class="k">8B, four runs</span><span class="bar a2"><i style="--w:37.5%"></i></span><span class="v">9 · 9 · 9 · 9</span></div>
-<div class="row"><span class="k">35B, four runs</span><span class="bar a4"><i style="--w:37.5%"></i></span><span class="v">9 · 9 · 9 · 10</span></div>
-</div>
-
-Both models, both engines, both modes landed on 9 of 24 in 11 of 12 runs. When two very different models hit the same ceiling, the problem is not the model. The failures are all "started a task but chose no skill", for requests like a goal or a league comparison. That points at the suite's expectations or the skill catalog, and fixing it is worth more than any model swap. It also means every score above is capped.
-
-### Speed, in the setting that matters
-
-| Suite | Seconds per case: 8B | 35B | |
+| Suite | Seconds per case: 8B (two runs) | 35B | 35B vs 8B |
 |---|---|---|---|
 | Triage, fast | 0.8 · 1.7 | 2.4 | <span class="pill bad">1.4–3×</span> |
 | Triage, thinking | 7.2 · 6.3 | 39.8 | <span class="pill bad">5.5–6.3×</span> |
@@ -86,43 +41,44 @@ Both models, both engines, both modes landed on 9 of 24 in 11 of 12 runs. When t
 | Freeform, thinking | 20.9 · 24.0 | 20.7 | <span class="pill good">level</span> |
 | Delegate | 0.8 · 0.8 | 1.8 | <span class="pill bad">2.3×</span> |
 
-Thinking is cheap for the 8B (about 9× the fast time on triage) and very expensive for the 35B (about 17×). The large freeform gap in fast mode has a cause from [post 6](/blog/benchmarks-rtx-3080/engines-head-to-head): in my run Strata did not reuse the 10k-token catalog between turns, so every case re-read it. That, not generation speed, is why freeform takes 5× longer.
+Most of the freeform gap comes from [post 6](/blog/benchmarks-rtx-3080/engines-head-to-head)'s finding. In my run Strata didn't reuse the 10k-token tool catalog between turns, so every case re-read it from scratch. Thinking was cheap on the 8B (about 9 times the fast time on triage) and expensive on the 35B (about 17 times).
 
-## The turn
+So the first answer was: no better, and more than twice as slow. Stay on the 8B.
 
-The 9 of 24 was not a model limit. The cases in that category that no skill matched could not be passed by any model, and triage was scoring capability and live-data cases it has no tools for. The corrected suite drops unreachable cases and adds a 95% interval over cases; the journey suite checks the calls, the world and the answer, not just the first move. On 27 journeys, the 35B passes 72 of 81 and the 8B 32 of 81. The analysis above is kept as the record of the earlier suite.
+## The ceiling that wasn't the model
 
-## What I learned
+One number didn't fit. In the hardest category, "start a task now", every run landed on 9 of 24.
 
-Every post so far, answered:
+<div class="chart">
+<div class="cap">"Start a task now" cases correct <small>24 samples per run; two different models, two engines, two modes</small></div>
+<div class="row"><span class="k">8B, four runs</span><span class="bar a2"><i style="--w:37.5%"></i></span><span class="v">9 · 9 · 9 · 9</span></div>
+<div class="row"><span class="k">35B, four runs</span><span class="bar a4"><i style="--w:37.5%"></i></span><span class="v">9 · 9 · 9 · 10</span></div>
+</div>
 
-| Post | Question | Answer |
-|---|---|---|
-| 1 | Is decode bandwidth-bound on this card? | Yes. It runs at 53 to 79% of the 151 tok/s ceiling <span class="pill good">held</span> |
-| 3 | Which engine and why? | Ollama, because vLLM wants the whole card <span class="pill good">held</span> |
-| 4 | Can I predict fit? | Yes, to within 0.7 GiB at 40k <span class="pill good">held</span> |
-| 5 | What limits prompt processing? | Not FP16. 4-bit kernels beat my ceiling by 25% <span class="pill bad">corrected</span> |
-| 6 | What does Ollama cost? | 2 to 8% decode, under 6% first token <span class="pill good">small</span> |
-| 7 | Does a bigger model pay off? | The earlier suite said no; the corrected one says yes <span class="pill warn">reversed</span> |
+Two models of very different size, on two engines, in two modes, scored the same 9 of 24 in 11 of 12 runs. Real model differences don't produce a result that flat. Every failure was the same kind, "started a task but chose no skill", and when I looked, those cases asked for skills that didn't exist in the catalog. No model could pass them. The triage suite also scored capability and live-data cases that triage has no tools to answer, which explains the 0 of 15.
 
-The four setups side by side:
+The suite was capping every score. A model swap couldn't fix that, so I fixed the instrument.
 
-| Setup | Decode at 1k | Cold first token, 8k | Suite score | Suite time |
-|---|---|---|---|---|
-| Qwen3 8B, Ollama | 101.3 tok/s | 1.88 s | 62.8% · 61.6% | 52 · 57 min |
-| Qwen3 8B, llama.cpp server | 109.2 tok/s | 1.85 s | not run | |
-| 35B-A3B, llama.cpp, best split | 67.5 tok/s | not measured | not run | |
-| 35B-A3B, Strata | 54.1 tok/s | 4.58 s | 58.9% | 128 min |
+## The corrected result
 
-### The goal, scored
+The corrected suite dropped the unreachable cases and added a 95% interval. More importantly, I replaced it as the main measure with the journey suite from [post 2](/blog/benchmarks-rtx-3080/the-tests). That suite doesn't stop at the first decision. It checks the whole run: the calls made, the state of the fake world afterwards and the final answer. Both models ran its 27 scenarios three times.
 
-Back to the criteria from [post 1](/blog/benchmarks-rtx-3080/the-chip-and-the-goal):
+| Journey suite, 81 samples | Passed | Rate | 95% CI |
+|---|---|---|---|
+| 35B-A3B, Strata | 72 | 89% | 80 to 94 |
+| Qwen3 8B, Ollama | 32 | 40% | 30 to 50 |
+
+The gap is 49 points, with intervals far apart (p < 0.001). Even allowing for the three samples of each scenario not being independent, which makes the real interval wider, the result doesn't change. The method and the failure cases are written up in [Knowing it works: evals](/blog/wtf-is-agent/knowing-it-works).
+
+## Where it stands
 
 | Criterion | Result | |
 |---|---|---|
-| Fits, resident, shareable | One 8B model resident at 40k context, 8.3 GB. Everything else moved to the CPU | <span class="pill good">met, with one LLM</span> |
-| Fast enough | About 90 to 109 tok/s, 0.36 s to the first token at 1k, 0.16 to 0.20 s warm | <span class="pill good">met</span> |
-| Decisions I would trust | 61.6 to 62.8% on the old suite, capped by a 9 of 24 ceiling that turned out to be the instrument | <span class="pill warn">not yet</span> |
-| Easy to run | One Ollama deployment, but it ties up the GPU for the one model | <span class="pill good">met</span> |
+| Fits, resident, shareable | 8B: 8.3 GB at 40k context. 35B: needs other services paused ([post 8](/blog/benchmarks-rtx-3080/parallel-and-vision)) | <span class="pill warn">8B only</span> |
+| Fast enough | 8B: 101 to 109 tok/s decode, 0.36 s cold TTFT at 1k. 35B: 54 tok/s | <span class="pill good">both usable</span> |
+| Decisions I would trust | 35B 72/81 against 8B 32/81 on journeys | <span class="pill good">35B</span> |
+| Easy to run | 8B: one Ollama deployment. 35B: a separate engine | <span class="pill warn">8B</span> |
 
-**The hardware is not the blocker, and the earlier model verdict was wrong.** On the corrected journey suite the 35B passes 72 of 81 and the 8B 32 of 81, so quality does pay for the slower model. What the old suite taught is the more durable lesson: when every model hits the same ceiling, check the instrument before swapping the model. Speed never changed the answer. Decision quality per second of agent time did. Next: whether slots and image input can rescue the 35B's fit, and then a faster challenger.
+**Verdict: the bigger model pays off on quality.** The 35B passes more than twice as many journeys as the 8B, a gap well outside noise, so its slower decode is worth paying. The first suite said the opposite only because it capped every model at the same score. The lesson I'm keeping: when two very different models hit the same ceiling, check the instrument before you swap the model.
+
+What's still open is fit. The 35B can't stay resident beside the rest of the stack. Next: whether parallel slots and image input change that.

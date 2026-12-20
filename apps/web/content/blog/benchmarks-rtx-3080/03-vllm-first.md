@@ -39,13 +39,13 @@ vLLM is built for throughput: continuous batching, a paged KV cache, many concur
 
 The second attempt was to share the card directly. Ollama loads and unloads models on demand, so several can coexist. I put an embedder on it, then an OCR model, then added real-time speech to text through GPU time-slicing, which makes one GPU look like two so two services can each claim one.
 
-Time-slicing shares the schedule, not the memory. Both services could start, but they still shared one 10 GiB pool, and the 3 GiB for speech to text was never verified under load. The arrangement lasted about four weeks. Meanwhile the chat model that was holding VRAM had received zero requests in 72 hours.
+Time-slicing shares compute time, not memory. Both services could start, but they still shared one 10 GiB pool, and the 3 GiB for speech to text was never verified under load. The arrangement lasted about four weeks. Meanwhile the chat model that was holding VRAM had received zero requests in 72 hours.
 
 | Need | vLLM | Ollama |
 |---|---|---|
 | Share the GPU with other models | <span class="pill bad">wants the whole card</span> | <span class="pill good">loads on demand</span> |
 | Several models resident | <span class="pill bad">no</span> | <span class="pill good">up to two</span> |
-| Many concurrent requests | <span class="pill good">its strength (not benchmarked here)</span> | <span class="pill warn">one parallel request per model</span> |
+| Many concurrent requests | <span class="pill good">its strength (not benchmarked here)</span> | <span class="pill warn">one request at a time per model, by default</span> |
 
 ## What I learned
 
